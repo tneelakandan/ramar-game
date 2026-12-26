@@ -6,7 +6,7 @@
 <meta name="description" content="A free one-finger merge puzzle with Indian sweets. Drop sweets into the box; two of the same join into a bigger one, from candy and laddu up to a wedding cake.">
 <meta property="og:title" content="Sweet India: Merge"><meta property="og:description" content="Join two of the same sweet and work your way up to the wedding cake. Free in your browser."><meta property="og:type" content="website"><meta property="og:url" content="https://sweets.theinnertamil.com/"><meta property="og:image" content="https://sweets.theinnertamil.com/cover.jpg"><link rel="canonical" href="https://sweets.theinnertamil.com/"><link rel="icon" href="icon.svg">
 <!-- Playgama Ad client id. While it is empty the game shows no ads and no "Watch to continue" button. -->
-<meta name="ads" content="">
+<meta name="ads" content="p_7453ccdf-48d7-4586-918c-acfa42c073e6">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
 <style>
@@ -206,8 +206,7 @@ function revive(){const cut=LINE+(H-LINE)*.5;for(const b of S)if(b.y<cut)for(let
  S=S.filter(b=>b.y>=cut);for(const b of S)b.hot=0;dead=false;cool=30;combo=0;pops=[{x:W/2,y:250,t:0,s:'Second chance!',big:1}];$('over').hidden=true;c.focus({preventScroll:true});tone(400,.4,.18,'triangle',900);portal('gameplayStart');hud()}
 $('cont').onclick=async()=>{if(!dead||adBusy)return;if(chances>0){chances--;revive();return}
  if(await showAd('rewarded')){usedAd=true;revive()}else{$('cont').hidden=true;$('note').textContent='No video available right now. Try again in a later game.'}};
-/* A break between games may show a midgame ad, but never when a video was already offered on this screen */
-$('again').onclick=async()=>{if(adBusy)return;if(!offered&&PG)await showAd('interstitial');start()};
+$('again').onclick=async()=>{if(!adBusy)start()};
 function start(){chances=0;usedAd=offered=false;S=[[1,40],[0,92],[2,140],[0,190],[1,300],[3,350]].map(([k,x])=>ball(k,x,H-R[k]));dead=false;score=0;shakes=2;combo=0;top=3;drops=0;bits=[];pops=[];rings=[];flash=0;cur=0;nxt=1;cool=20;$('over').hidden=true;$('c').focus({preventScroll:true});portal('gameplayStart');hud()}
 $('chain').innerHTML=NAMES.map(n=>`<li title="${n}"><canvas></canvas><span>${n}</span></li>`).join('');
 const lis=[...$('chain').children];lis.forEach((l,k)=>paint(l.firstChild,k,120));
