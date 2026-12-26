@@ -59,9 +59,9 @@ vec3 g3(vec3 q,vec3 an,float s,bool fine){vec4 a=texture(uNG,q.zy*s),b=texture(u
 vec3 shade(vec3 w,vec3 N,vec3 al,float me,float ro,float ao,float wr,float tr){vec3 V=normalize(uCam-w),L=uSun,H=normalize(V+L);float nl=dot(N,L),nv=max(dot(N,V),.03),nh=max(dot(N,H),0.),sh=uShOn>0.?shadow(w,N):1.;
  float a=ro*ro,a2=a*a,dd=nh*nh*(a2-1.)+1.;float D=a2/(3.1416*dd*dd);float k=(ro+1.)*(ro+1.)/8.;float G=1./((max(nl,0.)*(1.-k)+k)*(nv*(1.-k)+k)*4.);
  vec3 F0=mix(vec3(.04),al,me);vec3 F=F0+(1.-F0)*pow(1.-max(dot(H,V),0.),5.);vec3 kd=al*(1.-me);
- vec3 c=uSunC*sh*(kd*max((nl+wr)/(1.+wr),0.)+min(D*G,12.)*F*max(nl,0.));
+ float td=max((nl+wr)/(1.+wr),0.)*sh;td=smoothstep(.05,.11,td)*.52+smoothstep(.40,.47,td)*.40;vec3 c=uSunC*(kd*td+sh*min(D*G,5.)*F*max(nl,0.)*(me*.8+.04));
  c+=uSunC*sh*kd*tr*pow(max(dot(-V,normalize(L+N*.3)),0.),3.);c+=uSunC*sh*kd*tr*.35*max(-nl,0.);
- vec3 am=mix(uGnd*1.1,mix(uHor,uZen,.5),N.y*.5+.5)*uAmb;c+=am*kd*ao;
+ vec3 am=mix(uGnd*1.1,mix(uHor,uZen,.5),N.y*.5+.5)*uAmb;c+=am*kd*mix(1.,ao,.5)*1.15;
  vec3 Fe=F0+(max(vec3(1.-ro),F0)-F0)*pow(1.-nv,5.);c+=mix(sky(reflect(-V,N)),am,ro*ro)*Fe*ao*mix(.7,1.25,me);
  for(int i=0;i<3;i++){vec3 q=uPL[i].xyz-w;float d2=dot(q,q);if(uPL[i].w>0.&&d2<uPL[i].w*uPL[i].w){q=normalize(q);float at=1./(1.+d2*.18)*(1.-d2/(uPL[i].w*uPL[i].w));c+=uPC[i]*at*(kd*max(dot(N,q)*.8+.2,0.)+F0*pow(max(dot(N,normalize(q+V)),0.),20.)*2.);}}
  return c;}
@@ -69,6 +69,9 @@ vec3 fog(vec3 c,vec3 w){vec3 d=w-uCam;float l=length(d);d/=l;float f=1.-exp(-l*u
 `;
 const OBJ_VS=`
 in vec3 aP,aN,aC;in vec2 aM;in vec4 aE,aI,aJ;uniform mat4 uVP,uM;uniform float uT,uWind;
+#ifdef OUT
+uniform vec3 uCam;
+#endif
 #ifdef SKIN
 uniform mat4 uB[24];
 #endif
@@ -83,13 +86,22 @@ float w=uWind*aE.z;p.x+=sin(uT*1.3+aI.x+p.y*.35)*.10*w+sin(uT*4.1+aP.x*3.+aP.y*2
 #endif
 p=(uM*vec4(p,1.)).xyz;n=mat3(uM)*n;mat3 mr=mat3(uM)*r;vX=mr[0];vY=mr[1];vZ=mr[2];
 #endif
+
+#ifdef OUT
+p+=normalize(n)*.0019*length(uCam-p);
+#endif
 vW=p;vN=n;gl_Position=uVP*vec4(p,1.);}`;
+const OUT_FS='uniform vec3 uK;out vec4 o;void main(){o=vec4(uK,1.);}';
 const OBJ_FS=LIB+`
 in vec3 vW,vN,vC,vB,vBN,vX,vY,vZ;in vec2 vM;in vec4 vE;out vec4 o;uniform sampler2D uTx;uniform float uDis,uFlash,uThread;uniform vec3 uGlow;
 #if !defined(SKIN) && !defined(DEPTH)
 uniform vec4 uHero;
 // opens a soft window in trees, rocks and huts that stand between the camera and Rama
-void cut(){if(uHero.w<.5)return;vec3 h=uHero.xyz-uCam,d=vW-uCam;float L=length(h),l=length(d);h/=L;float t=dot(d,h);float n=fract(sin(dot(floor(gl_FragCoord.xy),vec2(12.9,78.2)))*43758.5);float k=t<L-.3?smoothstep(1.3,2.3,l):1.;if(t>.02&&t<L-.55){vec3 q=d*(L/t)-h*L;float e=length(vec2(length(q.xz)/.95,q.y/1.35));k=min(k,smoothstep(.85,1.25,e));}if(n>=k)discard;}
+void cut(){if(uHero.w<.5)return;vec3 h=uHero.xyz-uCam,d=vW-uCam;float L=length(h),l=length(d);h/=L;float t=dot(d,h);float n=fract(sin(dot(floor(gl_FragCoord.xy),vec2(12.9,78.2)))*43758.5);float k=t<L-.3?smoothstep(1.3,2.3,l):1.;if(t>.02&&t<L-.55){vec3 q=d*(L/t)-h*L;float e=length(vec2(length(q.xz)/.95,q.y/1.35));k=min(k,smoothstep(1.35,1.9,e));}
+#ifdef LEAF
+if(t<L-1.5)k=0.;
+#endif
+if(vE.x>.5&&vE.x<1.5&&t>.02&&t<L-1.5)k=min(k,smoothstep(3.,4.,length(d-h*t)));if(n>=k)discard;}
 #endif
 void main(){vec3 N=normalize(vN),al=vC,bn=normalize(vBN),an=abs(bn),gd=vec3(0);an/=an.x+an.y+an.z;float me=vM.x,ro=vM.y,ao=1.,wr=0.,tr=0.;vec3 em=vec3(0);
 #if !defined(SKIN) && !defined(DEPTH)
@@ -132,6 +144,14 @@ if(dt>.5){if(dt<1.5){float v=texture(uNz,vec2((q.x+q.z)*.55,q.y*.09)).r,g=textur
  else{vec4 n=TN(.9);al*=.7+.5*n.g;gd+=g3(q,an,.9,true)*.35;if(dt>5.5)em+=al*vE.z;}}
 #endif
 #endif
+gd*=.20;ao=mix(1.,ao,.35);
+#ifndef LEAF
+#ifdef SKIN
+if(id>.5)al=mix(al,vC,.75);
+#else
+al=mix(al,vC*.82,.65);
+#endif
+#endif
 gd-=bn*dot(gd,bn);N=normalize(N-(vX*gd.x+vY*gd.y+vZ*gd.z)/max(length(vY),1e-4));
 if(!gl_FrontFacing)N=-N;
 vec3 c=shade(vW,N,al,me,clamp(ro,.08,1.),ao,wr,tr)+em;o.rgb=fog(c,vW);}`;
@@ -150,7 +170,7 @@ float dirt=clamp(1.-h.g+(b.r-.5)*.9,0.,1.);dirt=smoothstep(.35,.65,dirt);
 vec3 g=mix(uG1,uG2,a.r*.7+b.g*.5)*(.55+.6*c.r+.35*d.a*fa);vec3 e=mix(uD1,uD2,b.r)*(.6+.5*c.g+.35*d.a);
 float peb=smoothstep(.62,.7,c.b)*dirt;e=mix(e,uRk*(.6+.7*d.r),peb*.8);float leaf=smoothstep(.66,.72,texture(uNz,p*1.7+3.1).b);e=mix(e,vec3(.20,.10,.035)*(.5+d.a),leaf*.5*(1.-uWet));
 vec3 al=mix(g,e,dirt);float rk=smoothstep(.80,.66,N.y+(c.r-.5)*.15);al=mix(al,uRk*(.5+.8*c.r),rk);
-vec2 g1=(texture(uNG,p*.17+a.rg*.2).xy*2.-1.)*.35+(texture(uNG,p*.9).xy*2.-1.)*.40+(texture(uNG,p*2.3).zw*2.-1.)*.50*fa;g1*=mix(.55,1.,dirt);N=normalize(N-vec3(g1.x,0.,g1.y)*N.y);float ro=mix(.95,.8,dirt);
+al=mix(al,mix(mix(uG1,uG2,smoothstep(.35,.65,a.r))*1.05,mix(uD1,uD2,smoothstep(.35,.65,b.r)),dirt),.62*(1.-rk));vec2 g1=(texture(uNG,p*.17+a.rg*.2).xy*2.-1.)*.35+(texture(uNG,p*.9).xy*2.-1.)*.40+(texture(uNG,p*2.3).zw*2.-1.)*.50*fa;g1*=.25;N=normalize(N-vec3(g1.x,0.,g1.y)*N.y);float ro=mix(.95,.8,dirt);
 float pud=uWet*smoothstep(.60,.42,b.r)*dirt;ro=mix(ro,.12,pud);al*=mix(1.,.45,pud);N=normalize(mix(N,vec3(0,1,0),pud*.9));
 float mud=smoothstep(.15,-.5,vW.y);al*=mix(1.,.55,mud);ro=mix(ro,.45,mud);
 o=vec4(fog(shade(vW,N,al,0.,ro,h.a*(.65+.4*c.r),0.,0.),vW),1.);}`;
@@ -175,8 +195,8 @@ const RAY_FS=`in vec2 vU;out vec4 o;uniform sampler2D uA;uniform vec2 uS;uniform
 const FIN_FS=`in vec2 vU;out vec4 o;uniform sampler2D uA,uB,uR;uniform float uT,uHurt,uExp,uSat;uniform vec3 uTint;uniform vec2 uPx;
 vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
 void main(){vec2 u=vU;vec3 c=texture(uA,u).rgb;vec3 bl=(texture(uA,u+vec2(uPx.x,0.)).rgb+texture(uA,u-vec2(uPx.x,0.)).rgb+texture(uA,u+vec2(0.,uPx.y)).rgb+texture(uA,u-vec2(0.,uPx.y)).rgb)*.25;c=max(c+clamp((c-bl)*.45,-.12,.12),0.);
-c+=texture(uB,u).rgb*.16+texture(uR,u).rgb;c*=uExp*uTint;c=aces(c);float l=dot(c,vec3(.25,.6,.15));c=mix(vec3(l),c,uSat);c=pow(c,vec3(1./2.2));c=mix(c,c*c*(3.-2.*c),.35);
-vec2 q=u-.5;float v=dot(q,q);c*=1.-v*.85;c=mix(c,vec3(.55,.03,.02),uHurt*smoothstep(.08,.5,v));c+=(fract(sin(dot(gl_FragCoord.xy+uT,vec2(12.9,78.2)))*43758.5)-.5)*.018;o=vec4(c,1.);}`;
+c+=texture(uB,u).rgb*.06+texture(uR,u).rgb;c*=uExp*uTint;c=aces(c);float l=dot(c,vec3(.25,.6,.15));c=mix(vec3(l),c,uSat);c=pow(c,vec3(1./2.2));c=mix(c,c*c*(3.-2.*c),.35);
+vec2 q=u-.5;float v=dot(q,q);c*=1.-v*.30;c=mix(c,vec3(.55,.03,.02),uHurt*smoothstep(.08,.5,v));c+=(fract(sin(dot(gl_FragCoord.xy+uT,vec2(12.9,78.2)))*43758.5)-.5)*.006;o=vec4(c,1.);}`;
 
 let P,NG,NZ,LEAFT,quad,SHT,SHF;const SHN=2048;
 function noiseTex(){const n=512,d=new Uint8Array(n*n*4);const lat=f=>{const g=new Float32Array(f*f);for(let i=0;i<g.length;i++)g[i]=rnd();return g};
@@ -192,7 +212,7 @@ function leafTex(){const n=512,mk=()=>{const c=document.createElement('canvas');
   for(const[x,y]of bl)for(const c of[a,b]){c.strokeStyle=c===a?'#3a2d1c':'#fff';c.lineWidth=3;c.beginPath();c.moveTo(256,256);c.quadraticCurveTo(256+(x-256)*.5+12,256+(y-256)*.5-12,x,y);c.stroke()}
   for(let q=0;q<620;q++){const b0=bl[floor(rnd(15))],an=rnd(TAU),r=sqrt(rnd())*b0[2]*1.12,x=b0[0]+cos(an)*r,y=b0[1]+sin(an)*r;leaf(cl(x,30,482),cl(y,30,482),rnd(33,19),atan2(y-256,x-256)+rnd(1.3,-1.3),rnd(106,76))}
   const A=a.getImageData(0,0,n,n),B=b.getImageData(0,0,n,n).data;for(let i=0;i<B.length;i+=4)A.data[i+3]=B[i+3];return tex(n,n,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(A.data.buffer),{mip:1})}
-function initGL(){P={skin:prog(OBJ_VS,OBJ_FS,'#define SKIN\n'),prop:prog(OBJ_VS,OBJ_FS),leaf:prog(OBJ_VS,OBJ_FS,'#define LEAF\n'),dskin:prog(OBJ_VS,OBJ_FS,'#define SKIN\n#define DEPTH\n'),dprop:prog(OBJ_VS,OBJ_FS,'#define DEPTH\n'),dleaf:prog(OBJ_VS,OBJ_FS,'#define LEAF\n#define DEPTH\n'),grass:prog(GRASS_VS,GRASS_FS),ter:prog(TER_VS,TER_FS),wat:prog(TER_VS,WAT_FS),sky:prog(FULL,SKY_FS),par:prog(PAR_VS,PAR_FS),rib:prog(RIB_VS,RIB_FS),down:prog(FULL,DOWN_FS),up:prog(FULL,UP_FS),ray:prog(FULL,RAY_FS),fin:prog(FULL,FIN_FS)};
+function initGL(){P={osk:prog(OBJ_VS,OUT_FS,'#define SKIN\n#define OUT\n'),opr:prog(OBJ_VS,OUT_FS,'#define OUT\n'),skin:prog(OBJ_VS,OBJ_FS,'#define SKIN\n'),prop:prog(OBJ_VS,OBJ_FS),leaf:prog(OBJ_VS,OBJ_FS,'#define LEAF\n'),dskin:prog(OBJ_VS,OBJ_FS,'#define SKIN\n#define DEPTH\n'),dprop:prog(OBJ_VS,OBJ_FS,'#define DEPTH\n'),dleaf:prog(OBJ_VS,OBJ_FS,'#define LEAF\n#define DEPTH\n'),grass:prog(GRASS_VS,GRASS_FS),ter:prog(TER_VS,TER_FS),wat:prog(TER_VS,WAT_FS),sky:prog(FULL,SKY_FS),par:prog(PAR_VS,PAR_FS),rib:prog(RIB_VS,RIB_FS),down:prog(FULL,DOWN_FS),up:prog(FULL,UP_FS),ray:prog(FULL,RAY_FS),fin:prog(FULL,FIN_FS)};
   NZ=noiseTex();LEAFT=leafTex();const v=[];for(const[x,y]of[[-1,-1],[1,-1],[1,1],[-1,1]])v.push(x,y,0,...new Array(12).fill(0));quad=mesh(v,[0,1,2,0,2,3]);
   SHT=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,SHT);gl.texStorage2D(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT24,SHN,SHN);for(const[a,b]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE],[gl.TEXTURE_COMPARE_FUNC,gl.LEQUAL]])gl.texParameteri(gl.TEXTURE_2D,a,b);
   SHF=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,SHF);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,SHT,0);gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE)}

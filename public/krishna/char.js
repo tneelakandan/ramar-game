@@ -94,7 +94,7 @@ const KIT={};
 const SKIN={kr:'#3f73ad',gopi:'#a9744c',boy:'#94623e',mal:'#8a5a3a',grd:'#7d5236',kam:'#7a4a34'};
 const neck=(H,sk,r=.052)=>H.add(0,[0,1.38,-.012],[0,1.56,.004],{c:sk,m:'skin',bone:2,r,r2:r-.003,k:.03});
 // turns sculpted shapes into a loose object that is drawn with its own matrix
-function solid(S,lo,hi,s,dt=5){const o={v:[],i:[]};S.mesh(lo,hi,s,o,0);for(let i=0;i<o.v.length;i+=ST){const g=o.v[i+14]===4;o.v[i+11]=g?6:dt;o.v[i+12]=1.6;o.v[i+13]=g?2.4:0;o.v[i+14]=0}return mesh(o.v,o.i)}
+function solid(S,lo,hi,s,dt=5){const o={v:[],i:[]};S.mesh(lo,hi,s,o,0);for(let i=0;i<o.v.length;i+=ST){const g=o.v[i+14]===4;o.v[i+11]=g?6:dt;o.v[i+12]=1.6;o.v[i+13]=g?2.4:0;o.v[i+14]=0}const m=mesh(o.v,o.i);m.ink=1;return m}
 let COWB=[],COWL=[],COWH=[],SNK,FLU,POT;
 const BUILD=[
  [t('Krishna','கிருஷ்ணர்'),()=>{const{S,G,B}=body({skin:SKIN.kr,bulk:.98,cloth:'#d99a12',cloth2:'#edb93a',trim:'#b0321c',hem:.15});jewels(S,G,B);
@@ -124,7 +124,7 @@ const BUILD=[
    S.add(1,[0,-.50,-.12],[.80,.84,.17],g).add(1,[0,-.52,-.02],[.54,.66,.12],{...y,k:.06}).add(1,[0,0,.22],[.44,.25,.62],g).add(1,[0,-.09,.62],[.32,.17,.30],g).add(1,[0,-.20,.42],[.30,.09,.42],{...y,k:.04}).add(0,[0,-.9,-.10],[0,-1.5,-.22],{...g,r:.34,r2:.32});for(let i=0;i<5;i++)S.add(1,[0,-.18-.20*i,.095-.018*i],[.34-.03*i,.035,.05],{c:'#d8c878',m:'skin',k:.03,bone:0,pr:.01});
    S.mir(1,[.30,.075,.50],[.075,.075,.085],{c:'#ffb020',m:'glow',k:.004,pr:.02,bone:0}).mir(1,[.335,.080,.545],[.030,.060,.050],{c:'#100404',m:'bone',k:.002,pr:.05,bone:0}).mir(0,[.13,-.17,.80],[.12,-.40,.86],{c:'#f2ead2',m:'bone',k:.004,pr:.01,bone:0,r:.030,r2:.004}).mir(1,[.10,.0,.90],[.022,.018,.018],{c:'#0c1410',m:'bone',k:.004,pr:.02,bone:0});
    for(let i=0;i<7;i++)S.add(1,[(i-3)*.12,.235-abs(i-3)*.020,.16],[.05,.035,.07],{c:'#e8a93a',m:'gold',k:.01,pr:.012,bone:0});S.mir(1,[.40,-.34,-.17],[.16,.20,.06],{c:'#0f241e',m:'skin',k:.02,pr:.02,bone:0});SNK=solid(S,[-.92,-1.60,-.60],[.92,.42,1.04],.040,2);
-   const P=new Props();P.lathe([0,0,0],[[.02,0],[.17,.03],[.24,.14],[.22,.25],[.13,.32],[.13,.35],[.17,.38],[.16,.40]],'#a8502a',{d:5});P.lathe([0,.36,0],[[.15,0],[.12,.06],[.05,.10],[0,.11]],'#fff6dc',{d:0,ro:.35});POT=P.done()}],
+   const P=new Props();P.lathe([0,0,0],[[.02,0],[.17,.03],[.24,.14],[.22,.25],[.13,.32],[.13,.35],[.17,.38],[.16,.40]],'#a8502a',{d:5});P.lathe([0,.36,0],[[.15,0],[.12,.06],[.05,.10],[0,.11]],'#fff6dc',{d:0,ro:.35});POT=P.done();POT.ink=1}],
  [t('Kamsa and his men','கம்சனும் மல்லர்களும்'),()=>{const M={c:'#6a6660',m:'iron',k:.006,pr:.004},GG={c:'#e8a93a',m:'gold',k:.004,pr:.004};
    {const{S}=body({skin:SKIN.mal,cloth:'#9a2418',cloth2:'#6a160e',bulk:1.30,belly:1.22,hem:.56,gold:'#8a6a34'});S.mir(3,lerp3(JT[3],JT[4],.40),lerp3(JT[3],JT[4],.52),{c:'#3a1a10',m:'leather',k:.004,pr:.004,bone:3,r:.082});const o={v:[],i:[]};S.mesh([-.76,-.02,-.30],[.76,1.60,.34],.0175,o);const H=head(new Sculpt(),{skin:SKIN.mal,hat:'bald',must:1,wide:1.14,brow:1.35,nose:1.25,ear:0});H.add(1,[0,1.700,-.030],[.084,.082,.086],{c:'#1a0f0a',m:'hair',bone:2,rigid:1,k:.02}).add(1,[0,1.800,-.045],[.034,.038,.034],{c:'#1a0f0a',m:'hair',bone:2,rigid:1,k:.02});neck(H,SKIN.mal,.072);H.mesh(HLO,HHI,.0088,o);KIT.mal={m:mesh(o.v,o.i),face:faceTex({angry:.005,browW:11,stern:1,lip:'#6a3028'})};KIT.mal2={m:mesh(recolor(recolor(o.v,'#9a2418','#1f3a5c'),'#6a160e','#142640'),o.i),face:KIT.mal.face}}
    {const{S}=body({skin:SKIN.grd,cloth:'#5a1a26',cloth2:'#3a1018',bulk:1.10,hem:.42,gold:'#8a6a34'});S.add(1,[0,1.25,.004],[.176,.165,.128],{...M,bone:1,k:.012}).mir(1,[.215,1.44,0],[.080,.050,.080],{...M,bone:3,k:.01}).mir(3,lerp3(JT[4],JT[5],.50),lerp3(JT[4],JT[5],.92),{...M,bone:4,r:.050,r2:.044});S.add(0,[-.565,.93,-.20],[-.565,.93,.52],{c:'#3b2413',m:'leather',k:.004,bone:8,rigid:1,r:.018,pr:.003}).add(1,[-.565,.93,.60],[.085,.085,.12],{...M,bone:8,rigid:1});
@@ -170,7 +170,7 @@ function pose(c,dt){const p=c.a;p.t=(p.t||0)+dt;const br=sin(p.t*1.7+(c.id||0))*
   const bl=(u,l,rr)=>{if(l)L=[norm(lerp3(L[0],l[0],u)),norm(lerp3(L[1],l[1],u))];if(rr)Rr=[norm(lerp3(Rr[0],rr[0],u)),norm(lerp3(Rr[1],rr[1],u))]};
   if(p.dance>0){const w=sin(p.t*5)*.12;bl(p.dance,[[.86,.18+w,.30],[.30,.90,.25]],[[-.90,-.05-w,.25],[-.45,.45,.75]])}
   if(p.lift>0)bl(p.lift,[[.13,.985,.06],[.03,.998,.04]],[[-.52,-.80,-.10],[.62,-.35,.55]]);
-  if(p.flute>0){j(3,1);j(6,1);const mo=add(X[2],qr(Q[2],[0,.095,.115])),l=ik(X[3],add(mo,[-.10,-.035,.035]),[.75,-.65,.1]),r=ik(X[6],add(mo,[-.32,-.050,.0]),[-.7,-.7,.1]);bl(p.flute,l,r);p.mo=mo}
+  if(p.flute>0){j(3,1);j(6,1);const mo=add(X[2],qr(Q[2],mul([0,.095,.115],c.hs||1))),l=ik(X[3],add(mo,[-.10,-.035,.035]),[.75,-.65,.1]),r=ik(X[6],add(mo,[-.32,-.050,.0]),[-.7,-.7,.1]);bl(p.flute,l,r);p.mo=mo}
   if(p.pn>=0){const u=p.pn<.35?ss(0,.35,p.pn):1-ss(.45,1,p.pn),f=[norm([-.05,.02,1]),norm([.05,.04,1])];if(p.ps)bl(u,[mir3(f[0]),mir3(f[1])],[[-.4,-.75,-.45],[-.1,.25,.95]]);else bl(u,[[.4,-.75,-.45],[.1,.25,.95]],f)}
   if(p.guard>0)bl(p.guard,[[.35,-.72,.55],[-.25,.72,.60]],[[-.35,-.72,.55],[.25,.72,.60]]);
   if(hit>0&&!(atk>=0)){L=[norm(add(L[0],[.5*hit,.4*hit,.2])),L[1]];Rr=[norm(add(Rr[0],[-.5*hit,.4*hit,.2])),Rr[1]]}
