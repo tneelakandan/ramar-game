@@ -6,7 +6,7 @@ const adsOn=()=>!!AD.key;
 // showAd() -> 'done' (முழுதும் பார்த்தார்) | 'skip' (பாதியில் மூடினார்) | 'none' (வீடியோ கிடைக்கவில்லை)
 const showAd=()=>{const box=document.getElementById('adbox');box.hidden=false;return(AD.key?adReal():adDemo()).catch(()=>'none').then(r=>{box.hidden=true;return r})};
 function adDemo(){return new Promise(ok=>{const d=document.getElementById('addemo'),n=document.getElementById('adn'),x=document.getElementById('adx');d.hidden=false;let s=AD.demoSec;
-  const end=r=>{clearInterval(t);d.hidden=true;x.onclick=null;ok(r)},draw=()=>{n.textContent=s+' விநாடி';document.getElementById('adf').style.width=(1-s/AD.demoSec)*100+'%'};draw();
+  const end=r=>{clearInterval(t);d.hidden=true;x.onclick=null;ok(r)},draw=()=>{n.textContent=s+L(' விநாடி');document.getElementById('adf').style.width=(1-s/AD.demoSec)*100+'%'};draw();
   const t=setInterval(()=>{if(document.hidden)return;s--;draw();if(s<=0)end('done')},1000);x.onclick=()=>end('skip')})}
 function adSdk(){if(window.initializeAndOpenPlayer)return Promise.resolve();return new Promise((ok,no)=>{const s=document.createElement('script'),t=setTimeout(no,12000);s.src=AD.sdk;s.async=true;s.onload=()=>{clearTimeout(t);ok()};s.onerror=()=>{clearTimeout(t);s.remove();no()};document.head.appendChild(s)})}
 async function adReal(){await adSdk();return new Promise(ok=>{let over=0,t;const end=r=>{if(over)return;over=1;clearTimeout(t);document.getElementById('applixir-ad-container').replaceChildren();ok(r)};
