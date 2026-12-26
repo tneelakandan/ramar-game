@@ -1,5 +1,6 @@
-# ராமர் தர்மப் பயணம் 3D
+# Inner Tamil Games
 
-தமிழ் 3D விளையாட்டு: https://game.theinnertamil.com
+https://game.theinnertamil.com
 
-`public/` கேம் ஃபைல்கள். `install.sh` சர்வரில் நிறுவும், மீண்டும் ஓட்டினால் புதுப்பிக்கும்.
+- `public/rama/` Rama: Path of Dharma
+- `public/sweets/` Sweet India: Merge

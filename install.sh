@@ -18,7 +18,7 @@ apt-get update -q
 apt-get install -y -q nginx certbot python3-certbot-nginx curl ca-certificates tar
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 curl -fsSL "https://codeload.github.com/$REPO/tar.gz/refs/heads/main" | tar xz -C "$T" --strip-components=1
-[ -s "$T/public/index.html" ] && [ -s "$T/public/game.js" ] || { echo "Download incomplete."; exit 3; }
+[ -s "$T/public/index.html" ] && [ -s "$T/public/rama/game.js" ] || { echo "Download incomplete."; exit 3; }
 mkdir -p "$DIR"; cp -r "$T/public/." "$DIR/"; chmod -R a+rX "$DIR"
 if [ ! -f "$CONF" ]; then
 cat > "$CONF" <<N
