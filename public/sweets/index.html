@@ -55,12 +55,12 @@ h1{display:block;font-size:clamp(38px,9vh,60px);align-self:end;justify-self:end;
 #chain canvas{width:clamp(28px,6.6vh,50px)}
 #chain span{display:block;font-size:15px;opacity:.75}#chain .on span{opacity:1;font-weight:700}
 }
-#over{position:absolute;inset:0;display:grid;place-items:center;background:#2a0216b8;border-radius:22px}
-#over[hidden]{display:none}
-#over div{background:var(--cream);color:var(--ink);border:5px solid var(--gold);box-shadow:0 7px 0 #a35c00;border-radius:28px;padding:14px 30px 22px;text-align:center}#oc{width:104px;height:104px;display:block;margin:-62px auto 4px}
-#over button{display:flex;align-items:center;justify-content:center;gap:8px;width:210px;margin:0 auto 12px}#over [hidden]{display:none!important}#cont svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linejoin:round}#over #note{font-size:14px;margin:0;max-width:230px}#over #note:empty{display:none}
-#ad{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:#2a0216;text-align:center}#ad[hidden]{display:none}#ad b{display:block;font-size:26px;color:var(--gold)}#ad span{font-size:16px}
-#over h2{margin:0;font-size:32px;line-height:1.05}#over p{margin:6px 0 16px;font-size:18px}#over b{font-size:44px;display:block;line-height:1.1}
+#over,#ask{position:absolute;inset:0;display:grid;place-items:center;background:#2a0216b8;border-radius:22px}
+#over[hidden],#ask[hidden]{display:none}
+#over div,#ask div{background:var(--cream);color:var(--ink);border:5px solid var(--gold);box-shadow:0 7px 0 #a35c00;border-radius:28px;padding:14px 30px 22px;text-align:center}#oc{width:104px;height:104px;display:block;margin:-62px auto 4px}
+#over button,#ask button{display:flex;align-items:center;justify-content:center;gap:8px;width:210px;margin:0 auto 12px}#over [hidden],#ad [hidden]{display:none!important}#cont svg,#ask svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linejoin:round}#over #note{font-size:14px;margin:0;max-width:230px}#over #note:empty{display:none}
+#ad{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:#2a0216;text-align:center}#ad[hidden]{display:none}#adx{margin-top:18px}#askno{background:#ffe3b0!important}#shake.vid{outline:3px solid #7fe3dc}#chk{position:fixed;left:8px;right:8px;bottom:8px;z-index:9;background:#fff;color:#111;padding:12px;border-radius:12px;max-height:60%;overflow:auto;touch-action:pan-y;user-select:text;-webkit-user-select:text}#chk pre{font:13px/1.4 monospace;white-space:pre-wrap;margin:6px 0 12px}#ad b{display:block;font-size:26px;color:var(--gold)}#ad span{font-size:16px}
+#over h2,#ask h2{margin:0;font-size:32px;line-height:1.05}#over p,#ask p{margin:6px 0 16px;font-size:18px}#over b{font-size:44px;display:block;line-height:1.1}
 </style>
 <canvas id="bg" aria-hidden="true"></canvas>
 <main id="app">
@@ -73,7 +73,8 @@ h1{display:block;font-size:clamp(38px,9vh,60px);align-self:end;justify-self:end;
 </section>
 <section id="stage"><canvas id="c" tabindex="0" aria-label="Game board. Arrow keys move, Space drops."></canvas>
 <div id="over" hidden><div><canvas id="oc"></canvas><h2 id="ot">Box is full!</h2><p><b id="os">0</b><span id="om"></span></p><button id="cont" hidden></button><button id="again">Play again</button><p id="note" role="status"></p><a href="privacy.html" style="color:inherit;font-size:14px;display:inline-block;padding:10px">Privacy</a></div></div>
-<div id="ad" hidden><div><b id="adt">Loading video…</b><span id="ads"></span></div></div></section>
+<div id="ask" hidden><div><h2>2 more shakes?</h2><p>Watch a video ad to get them.</p><button id="askyes"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="M16 10l6-3v10l-6-3z"/></svg>Watch video</button><button id="askno">No thanks</button></div></div>
+<div id="ad" hidden><div><b id="adt"></b><button id="adx" hidden>Back to the game</button></div></div></section>
 <ol id="chain"></ol>
 </main>
 <script>
@@ -130,19 +131,30 @@ let SDK=null,siteMute=false,adMute=false,adBusy=false,adblock=false;
 const CLID=document.querySelector('meta[name=ads]').content.trim(),ADS=CLID?'pg':'off';let PG=null;
 const store={get(k){try{const v=SDK?.data.getItem(k);if(v!=null)return v}catch{}try{return localStorage.getItem(k)}catch{return null}},
  set(k,v){try{if(SDK){SDK.data.setItem(k,String(v));return}}catch{}try{localStorage.setItem(k,v)}catch{}}};
-function pgInit(){if(!CLID)return;const s=document.createElement('script');s.async=true;s.src='https://playgama.com/ads/v0.3.js?clid='+encodeURIComponent(CLID);s.onload=async()=>{try{await window.pgAds.init({gameId:'sweet-india'});PG=window.pgAds}catch(e){console.log('Ads not available:',e?.message||e)}};s.onerror=()=>{adblock=true};document.head.append(s)}
+function pgInit(){if(!CLID)return;const s=document.createElement('script');s.async=true;s.src='https://playgama.com/ads/v0.3.js?clid='+encodeURIComponent(CLID);s.onload=async()=>{try{await window.pgAds.init({gameId:'sweet-india'});PG=window.pgAds;log('ad service started');if(CHECK)load('rewarded')}catch(e){log('ad service failed: '+(e?.message||e))}};s.onerror=()=>{adblock=true;log('ad code was blocked or did not load')};document.head.append(s)}
 async function sdkInit(){pgInit();const X=window.CrazyGames?.SDK;if(!X)return;
  try{await Promise.race([X.init(),new Promise((_,no)=>setTimeout(()=>no(new Error('SDK timeout')),4000))]);if(X.environment==='disabled')return;SDK=X;
   const sync=()=>{siteMute=!!X.game.settings?.muteAudio};sync();X.game.addSettingsChangeListener?.(sync);
   if(0)X.ad.hasAdblock?.().then(v=>adblock=!!v).catch(()=>{})}catch(e){console.log('CrazyGames SDK not used:',e?.message||e)}}
-const adsReady=()=>ADS==='pg'&&(!!PG||adblock);
-/* resolves true only if the video finished; sound stops only while a video is really playing */
-function showAd(type){if(adBusy||!adsReady())return Promise.resolve(false);adBusy=true;$('adt').textContent='Loading video…';$('ads').textContent='';$('ad').hidden=false;
- return new Promise(res=>{let over=false;const done=ok=>{if(over)return;over=true;adBusy=adMute=false;$('ad').hidden=true;res(ok)};
-  if(!PG)return done(false);let won=false;const late=setTimeout(()=>done(false),15000);
-  PG.requestOutOfPageAd(type).then(b=>{if(over)return;const show=()=>{if(over)return;clearTimeout(late);adMute=true;try{b.show()}catch{done(false)}};
-   b.addEventListener('rewarded',()=>won=true);b.addEventListener('closed',()=>done(won));b.addEventListener('empty',()=>done(false));
-   if(b.state==='ready')show();else if(b.state==='empty')done(false);else b.addEventListener('ready',show)}).catch(()=>done(false))})}
+/* An ad is fetched ahead of time and offered only once it is ready, so no button ever leads to an empty screen. */
+const ad={rewarded:{},interstitial:{}},LOG=[];let onReady=()=>{},lastAd=-1e9;
+const log=m=>{LOG.push(((performance.now()/1000).toFixed(1)+'s ').padStart(8)+m);if(LOG.length>60)LOG.shift();CHECK&&check()};
+const ready=t=>ad[t].b?.state==='ready';
+async function load(type){const a=ad[type];if(!PG||a.busy||ready(type)||performance.now()<(a.next||0)||(a.fails||0)>5)return;a.busy=true;a.b=null;log(type+': asking for an ad');
+ let over=false;const end=(ok,why)=>{if(over)return;over=true;a.busy=false;if(ok){a.fails=0;log(type+': ready');onReady(type)}else{a.b=null;a.fails=(a.fails||0)+1;a.next=performance.now()+45e3;log(type+': '+why)}};
+ try{const b=await PG.requestOutOfPageAd(type);a.b=b;for(const e of['rendered','viewable','rewarded','closed'])b.addEventListener(e,()=>log(type+': '+e));
+  b.addEventListener('ready',()=>end(true));b.addEventListener('empty',()=>end(false,'no ad available'));log(type+': state '+b.state);
+  if(b.state==='ready')end(true);else if(b.state==='empty')end(false,'no ad available');setTimeout(()=>end(false,'no answer in 30 seconds'),3e4)}catch(e){end(false,'error '+(e?.message||e))}}
+/* resolves true only if the ad ran to its reward; the game and its sound stop while it is open */
+function showAd(type){const b=ad[type].b;if(adBusy||!ready(type))return Promise.resolve(false);ad[type]={};adBusy=adMute=true;$('adt').textContent='Opening the ad';$('adx').hidden=true;$('ad').hidden=false;
+ return new Promise(res=>{let won=false,over=false,seen=false;const done=()=>{if(over)return;over=true;clearTimeout(t);adBusy=adMute=false;$('ad').hidden=true;lastAd=performance.now();acc=0;res(won)};
+  const t=setTimeout(()=>{if(!seen){log(type+': nothing appeared');$('adt').textContent='The ad did not open';$('adx').hidden=false}},8000);$('adx').onclick=done;
+  for(const e of['rendered','viewable'])b.addEventListener(e,()=>{seen=true;$('adt').textContent=''});
+  b.addEventListener('rewarded',()=>{won=true});b.addEventListener('closed',()=>setTimeout(done,250));b.addEventListener('empty',done);
+  try{b.show();log(type+': show')}catch(e){log(type+': show failed '+(e?.message||e));done()}})}
+/* open the game with ?ads=check to see what the ad service answers */
+const CHECK=new URLSearchParams(location.search).get('ads')==='check';
+function check(){let p=$('chk');if(!p){p=document.createElement('div');p.id='chk';p.innerHTML='<b>Ad check</b><pre></pre><button id="ck1">Show video ad</button> <button id="ck2">Close</button>';document.body.append(p);$('ck1').onclick=()=>{if(ready('rewarded'))showAd('rewarded').then(w=>log('result: '+(w?'reward given':'no reward')));else{ad.rewarded.next=0;load('rewarded')}};$('ck2').onclick=()=>p.remove()}p.querySelector('pre').textContent=LOG.join('\n');$('ck1').textContent=ready('rewarded')?'Show video ad':'Ask for a video ad'}
 const pick=()=>{const p=Math.random();return drops<4?+(p>.6):p<.32?0:p<.6?1:p<.8?2:p<.93?3:4};
 const ball=(k,x,y)=>({k,x,y,px:x,py:y,vx:0,vy:0,a:0,w:0,r:R[k],age:0,hot:0,sq:0});
 /* tells CrazyGames when play starts, stops or something great happens */
@@ -190,28 +202,33 @@ function join(a,b){
 }
 /* ---------- play ---------- */
 const clampX=(x,k)=>Math.max(R[k]+1,Math.min(W-R[k]-1,x));
-function drop(){if(cool||dead)return;wake();const b=ball(cur,clampX(aimX,cur)+(Math.random()-.5)*.4,46);b.vy=120;S.push(b);drops++;cur=nxt;nxt=pick();cool=30;tone(210,.09,.09,'sine',130);hud()}
-function shake(){if(!shakes||dead)return;wake();shakes--;quake=26;for(const b of S){b.vx+=(Math.random()-.5)*620;b.vy-=180+Math.random()*330;b.hot=0}tone(90,.3,.2,'square',50);hud()}
+function drop(){if(cool||dead||asking||adBusy)return;wake();const b=ball(cur,clampX(aimX,cur)+(Math.random()-.5)*.4,46);b.vy=120;S.push(b);drops++;cur=nxt;nxt=pick();cool=30;tone(210,.09,.09,'sine',130);hud()}
+const canAskShake=()=>!shakes&&!dead&&!usedShake&&ready('rewarded');
+function shake(){if(canAskShake()){askShake();return}if(!shakes||dead)return;wake();shakes--;quake=26;for(const b of S){b.vx+=(Math.random()-.5)*620;b.vy-=180+Math.random()*330;b.hot=0}tone(90,.3,.2,'square',50);hud()}
 function end(){dead=true;const nb=score>best;if(nb){best=score;store.set('mithai-best',best);if(best>500)portal('happytime')}
  paint($('oc'),top,208);$('os').textContent=score;$('om').textContent=nb?'New best score!':'Biggest sweet: '+NAMES[top];offer();$('over').hidden=false;$('again').focus();tone(330,.6,.2,'triangle',110);portal('gameplayStop');hud()}
-/* Second chance. A wedding cake earns a free one. Otherwise a video gives one, but only as a now-and-then
-   treat: once per game, after a real game (50+ drops), and not again within 4 minutes of the last offer. */
-let chances=0,usedAd=false,offered=false,lastOffer=-1e9;
+/* Second chance: a wedding cake earns a free one, otherwise a video gives one, once per game. */
+let chances=0,usedAd=false,usedShake=false;
 const VID='<svg viewBox="0 0 24 24"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="M16 10l6-3v10l-6-3z"/></svg>';
-function offer(){const b=$('cont'),free=chances>0;offered=false;$('note').textContent='';b.disabled=false;
- const can=!free&&adsReady()&&!usedAd&&drops>=50&&performance.now()-lastOffer>24e4;b.hidden=!free&&!can;
- if(free)b.textContent='Free second chance';
- else if(can){lastOffer=performance.now();if(adblock){b.hidden=true;$('note').textContent='Second chance needs a video, and your ad blocker stops it.';return}offered=true;b.innerHTML=VID+'Watch to continue';$('note').textContent='Clears the top half of the box.'}}
+function offer(){const b=$('cont'),free=chances>0,can=!free&&!usedAd&&drops>=25;$('note').textContent='';b.disabled=false;b.hidden=!free&&!(can&&ready('rewarded'));
+ if(free)b.textContent='Free second chance';else if(can){if(ready('rewarded')){b.innerHTML=VID+'Watch to continue';$('note').textContent='A video ad. It clears the top half of the box.'}else load('rewarded')}}
+onReady=t=>{if(t!=='rewarded')return;if(dead&&!$('over').hidden&&$('cont').hidden&&!usedAd)offer();hud()};
+/* two more shakes for a video, once per game; the game waits while the question is open */
+let asking=false;
+function askShake(){asking=true;$('ask').hidden=false;$('askno').focus()}
+const askEnd=()=>{asking=false;acc=0;$('ask').hidden=true;hud();c.focus({preventScroll:true})};
 function revive(){const cut=LINE+(H-LINE)*.5;for(const b of S)if(b.y<cut)for(let i=0;i<9;i++){const q=Math.random()*TAU,v=80+Math.random()*220;bits.push({x:b.x,y:b.y,vx:Math.cos(q)*v,vy:Math.sin(q)*v,t:0,r:3+Math.random()*4,c:SPLASH[b.k],star:i%3===0})}
  S=S.filter(b=>b.y>=cut);for(const b of S)b.hot=0;dead=false;cool=30;combo=0;pops=[{x:W/2,y:250,t:0,s:'Second chance!',big:1}];$('over').hidden=true;c.focus({preventScroll:true});tone(400,.4,.18,'triangle',900);portal('gameplayStart');hud()}
 $('cont').onclick=async()=>{if(!dead||adBusy)return;if(chances>0){chances--;revive();return}
- if(await showAd('rewarded')){usedAd=true;revive()}else{$('cont').hidden=true;$('note').textContent='No video available right now. Try again in a later game.'}};
-$('again').onclick=async()=>{if(!adBusy)start()};
-function start(){chances=0;usedAd=offered=false;S=[[1,40],[0,92],[2,140],[0,190],[1,300],[3,350]].map(([k,x])=>ball(k,x,H-R[k]));dead=false;score=0;shakes=2;combo=0;top=3;drops=0;bits=[];pops=[];rings=[];flash=0;cur=0;nxt=1;cool=20;$('over').hidden=true;$('c').focus({preventScroll:true});portal('gameplayStart');hud()}
+ if(await showAd('rewarded')){usedAd=true;revive()}else{$('cont').hidden=true;$('note').textContent='The video did not finish, so there is no second chance this time.'}};
+$('askyes').onclick=async()=>{if(adBusy)return;$('ask').hidden=true;if(await showAd('rewarded')){usedShake=true;shakes+=2;pops.push({x:W/2,y:230,t:0,s:'+2 shakes!',big:1})}askEnd()};$('askno').onclick=askEnd;
+/* between two games a full-screen ad may show, at most once in three minutes */
+$('again').onclick=async()=>{if(adBusy)return;if(ready('interstitial')&&performance.now()-lastAd>18e4)await showAd('interstitial');start()};
+function start(){chances=0;usedAd=usedShake=false;S=[[1,40],[0,92],[2,140],[0,190],[1,300],[3,350]].map(([k,x])=>ball(k,x,H-R[k]));dead=false;score=0;shakes=2;combo=0;top=3;drops=0;bits=[];pops=[];rings=[];flash=0;cur=0;nxt=1;cool=20;$('over').hidden=true;$('c').focus({preventScroll:true});portal('gameplayStart');hud()}
 $('chain').innerHTML=NAMES.map(n=>`<li title="${n}"><canvas></canvas><span>${n}</span></li>`).join('');
 const lis=[...$('chain').children];lis.forEach((l,k)=>paint(l.firstChild,k,120));
 let shown=-1;
-function hud(){$('score').textContent=score;$('best').textContent=Math.max(best,score);$('n').textContent=shakes;$('shake').disabled=!shakes||dead;
+function hud(){$('score').textContent=score;$('best').textContent=Math.max(best,score);$('n').textContent=shakes;{const v=canAskShake();$('shake').disabled=(!shakes&&!v)||dead;$('n').textContent=v?'+2':shakes;$('shake').classList.toggle('vid',v);$('shake').setAttribute('aria-label',v?'Watch a video for 2 more shakes':'Shake the box')}if(PG){if(drops>12&&(!usedAd||!usedShake))load('rewarded');if(drops>25&&performance.now()-lastAd>12e4)load('interstitial')}
  if(shown!==nxt)paint($('next'),shown=nxt,144);lis.forEach((l,k)=>l.classList.toggle('on',k<=top));$('mute').setAttribute('aria-pressed',muted)}
 /* ---------- render ---------- */
 const c=$('c'),g=c.getContext('2d'),VW=W+PAD*2,VH=H+PAD+6;let sc=1;
@@ -300,7 +317,7 @@ $('shake').onclick=()=>{shake();c.focus({preventScroll:true})};
 $('mute').onclick=()=>{muted=!muted;wake();store.set('mithai-mute',muted?1:0);hud();c.focus({preventScroll:true})};
 /* ---------- loop: fixed 60 steps a second on any screen ---------- */
 let last=0,acc=0;
-function frame(t){acc=Math.min(acc+(t-last)/1000,.1);last=t;let n=0;while(acc>=1/60-1e-4){acc-=1/60;n++;if(!dead){if(keys.ArrowLeft)aimX-=6;if(keys.ArrowRight)aimX+=6;aimX=clampX(aimX,cur);step()}}if(n)draw();requestAnimationFrame(frame)}
+function frame(t){acc=Math.min(acc+(t-last)/1000,.1);last=t;let n=0;while(acc>=1/60-1e-4){acc-=1/60;n++;if(!dead&&!asking&&!adBusy){if(keys.ArrowLeft)aimX-=6;if(keys.ArrowRight)aimX+=6;aimX=clampX(aimX,cur);step()}}if(n)draw();requestAnimationFrame(frame)}
 const ro=new ResizeObserver(fit);ro.observe($('stage'));addEventListener('resize',fit);
 window.claude?.hot?.snapshot(()=>dead?{}:{S,score,cur,nxt,shakes,top,drops,chances,usedAd});
 const boot=async d=>{await sdkInit();best=+store.get('mithai-best')||0;muted=store.get('mithai-mute')==='1';start();if(d?.S)({S,score,cur,nxt,shakes,top,drops,chances=0,usedAd=false}=d);hud();fit();requestAnimationFrame(t=>{last=t;frame(t)})};
