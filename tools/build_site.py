@@ -4,7 +4,8 @@ OUT = pathlib.Path(__file__).resolve().parent.parent / 'public' / 'site'
 SITE = 'https://theinnertamil.com'
 EMAIL = ''            # the contact page and its links appear once this is filled in
 RAMA = 'https://game.theinnertamil.com/rama/'
-NAV = [('/', 'Home'), ('/rama/', 'How to play'), ('/ramayana/', 'The Ramayana'), ('/about/', 'About')] + ([('/contact/', 'Contact')] if EMAIL else [])
+KRISHNA = 'https://game.theinnertamil.com/krishna/'
+NAV = [('/', 'Home'), ('/krishna/', 'Krishna'), ('/rama/', 'Rama'), ('/krishna-story/', 'Krishna\u2019s story'), ('/ramayana/', 'The Ramayana'), ('/about/', 'About')] + ([('/contact/', 'Contact')] if EMAIL else [])
 FOOT = [('/about/', 'About'), ('/privacy/', 'Privacy'), ('/terms/', 'Terms')] + ([('/contact/', 'Contact')] if EMAIL else [])
 pages = []
 
@@ -18,7 +19,7 @@ def page(path, title, desc, body, image='/img/hero-rama.jpg', ld=None, index=Tru
 <link rel="canonical" href="{SITE}{path}"><link rel="icon" href="/icon.svg">
 <meta property="og:site_name" content="Inner Tamil Games"><meta property="og:type" content="website"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{SITE}{path}"><meta property="og:image" content="{SITE}{image}"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Mukta:wght@400;600&display=swap">
-<link rel="stylesheet" href="/style.css?v=3">{f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>' if ld else ''}
+<link rel="stylesheet" href="/style.css?v=4">{f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>' if ld else ''}
 </head><body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><a class="logo" href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3c9 1 14 8 14 18M5 3l14 18" fill="none" stroke="#ffc22e" stroke-width="2.200" stroke-linecap="round"/><path d="M3 20L17 8M17 8h-5M17 8v5" fill="none" stroke="#fff4de" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg>Inner Tamil Games</a><nav aria-label="Main">{links}</nav></header>
@@ -44,17 +45,50 @@ KANDA = [('Bala Kanda', 'Rama is born in Ayodhya. As a young prince he guards th
  ('Yuddha Kanda', 'A bridge is built across the sea. Rama defeats Ravana, Sita is free, and Rama is crowned in Ayodhya.')]
 CH3 = shots([('rama-1', 'Rama aims at a demon in the forest', 'Guard the Sacred Fire'), ('rama-2', 'Rama walks a forest path towards a beam of light', 'Forest Exile'), ('rama-3', 'Rama aims at ten-headed Ravana before the towers of Lanka', 'Battle with Ravana')])
 
-page('/', 'Inner Tamil Games: spiritual games from the Ramayana',
- 'Walk the path of dharma in a free 3D game from the Ramayana. Play Rama: Path of Dharma in English or Tamil, right in your browser.',
-f'''<section class="hero"><img src="/img/hero-rama.jpg" alt="" width="1600" height="900" fetchpriority="high"><div><h1>Rama: Path of Dharma</h1><p>Guard the sacred fire, cross the forest and face ten-headed Ravana. A free 3D game from the Ramayana, in English and Tamil.</p><p class="go"><a class="btn" href="{RAMA}">Play now</a><a class="btn line" href="/rama/">How to play</a></p></div></section>
-<section class="wrap"><h2>Three chapters, three lessons</h2><div class="lessons">
-<article><img src="/img/rama-1.jpg" alt="Rama aims at a demon in the forest" width="1280" height="720"><h3>Guard the Sacred Fire</h3><p>Demons come to break the ritual of the sage Vishwamitra, and young Rama stands guard. True courage protects the weak.</p></article>
-<article><img src="/img/rama-2.jpg" alt="Rama walks a forest path towards a beam of light" width="1280" height="720"><h3>Forest Exile</h3><p>Rama gives up a throne so that his father can keep his word. To keep a promise is dharma.</p></article>
-<article><img src="/img/rama-3.jpg" alt="Rama aims at ten-headed Ravana before the towers of Lanka" width="1280" height="720"><h3>Battle with Ravana</h3><p>Ravana has ten heads and great learning, but his pride brings him down. Dharma stands.</p></article>
-</div></section>
-<section class="teal"><div class="wrap split"><h2>The story behind the game</h2><div><p>The Ramayana has been told for more than two thousand years, in many languages. In Tamil it is loved through the verses of the poet Kamban.</p><p class="go"><a class="btn" href="/ramayana/">Read the Ramayana in short</a></p></div></div></section>
-<section class="wrap split"><h2>Play it with your family</h2><p>The game opens in the browser on a phone, tablet or computer. There is nothing to install and no account to make. Tap the தமிழ் button on the first screen to read and hear the story in Tamil.</p></section>''',
- ld={'@context': 'https://schema.org', '@type': 'WebSite', 'name': 'Inner Tamil Games', 'url': SITE + '/'})
+KR4 = [('krishna-1', 'Little Krishna plays the flute with two butter pots on his head while a woman of the village listens', 'The Butter Thief', 'Carry butter to your friends without being seen, and use the flute when someone gets too close. What is shared tastes sweetest.'),
+ ('krishna-2', 'Krishna dances on the five hoods of the serpent Kaliya', 'Dance on Kaliya', 'Leap from hood to hood in time with the ring until the serpent bows. Anger can be calmed without hatred.'),
+ ('krishna-3', 'Krishna holds up Govardhana hill with cows and villagers sheltering under it', 'Lifting the Hill', 'Bring everyone out of the storm, then hold Govardhana steady for seven nights. The strong are strong so that others may shelter.'),
+ ('krishna-4', 'Krishna faces King Kamsa in the wrestling ring', 'The End of Kamsa', 'Face the wrestlers, the guards and at last the king himself. No tyranny lasts for ever.')]
+KSTORY = [('A birth in prison', 'Kamsa, king of Mathura, heard a prophecy that the eighth child of his sister Devaki would end his life, and locked her up with her husband Vasudeva. On the night Krishna was born the guards slept and the doors opened. Vasudeva carried the baby across the Yamuna to Gokula, where Nanda and Yashoda raised him.'),
+ ('The butter thief', 'Krishna grew up among cowherds with his brother Balarama. He was known for stealing butter and sharing it with his friends, and for a flute that people and cows could not walk away from.'),
+ ('Kaliya', 'A many-headed serpent had poisoned a pool of the Yamuna. Krishna jumped in and danced on its hoods until it gave up. When Kaliya\u2019s wives pleaded for him, Krishna spared his life and sent him away to the sea.'),
+ ('Govardhana', 'Krishna persuaded the village to honour the hill that fed its cattle, and Indra sent a flood of rain in anger. Krishna lifted the hill and held it over everyone for seven days, until Indra gave in.'),
+ ('Kamsa', 'Kamsa invited the brothers to a wrestling match in Mathura, meaning to have them killed. They defeated the champions Chanura and Mushtika. Then Krishna killed Kamsa and set his parents free.'),
+ ('The Gita', 'Many years later Krishna drove Arjuna\u2019s chariot at Kurukshetra. When Arjuna could not bring himself to fight, Krishna spoke the Bhagavad Gita to him: do your duty, and do not cling to its reward.')]
+def lessons(items): return '<div class="lessons two">' + ''.join(f'<article><img src="/img/{f}.jpg" alt="{a}" width="1280" height="720" loading="lazy"><h3>{c}</h3><p>{d}</p></article>' for f, a, c, d in items) + '</div>'
+
+page('/', 'Inner Tamil Games: free 3D games of Krishna and Rama',
+ 'Free 3D games from the lives of Krishna and Rama. Lift Govardhana hill, dance on Kaliya, face Ravana. In English and Tamil, right in your browser.',
+f'''<section class="hero"><img src="/img/hero-krishna.jpg" alt="" width="1600" height="900" fetchpriority="high"><div><h1>Krishna: Gokula to Mathura</h1><p>Share butter with your friends, dance on the serpent Kaliya, lift Govardhana hill and face Kamsa. A free 3D game in English and Tamil.</p><p class="go"><a class="btn" href="{KRISHNA}">Play Krishna</a><a class="btn line" href="/krishna/">How to play</a></p></div></section>
+<section class="wrap"><h2>Four chapters from Krishna\u2019s life</h2>{lessons(KR4)}</section>
+<section class="hero"><img src="/img/hero-rama.jpg" alt="" width="1600" height="900" loading="lazy"><div><h2>Rama: Path of Dharma</h2><p>Guard the sacred fire, cross the forest and face ten-headed Ravana, bow in hand. Three chapters from the Ramayana.</p><p class="go"><a class="btn" href="{RAMA}">Play Rama</a><a class="btn line" href="/rama/">How to play</a></p></div></section>
+<section class="teal"><div class="wrap split"><h2>The stories behind the games</h2><div><p>Both games follow stories that families in India have told for many centuries. You can read each one here in a few minutes.</p><p class="go"><a class="btn" href="/krishna-story/">Krishna\u2019s story</a><a class="btn" href="/ramayana/">The Ramayana</a></p></div></div></section>
+<section class="wrap split"><h2>Play with your family</h2><p>The games open in the browser on a phone, tablet or computer. There is nothing to install and no account to make. Tap the தமிழ் button on the first screen to play in Tamil.</p></section>''',
+ '/img/hero-krishna.jpg', {'@context': 'https://schema.org', '@type': 'WebSite', 'name': 'Inner Tamil Games', 'url': SITE + '/'})
+
+page('/krishna/', 'Krishna: Gokula to Mathura, how to play',
+ 'Controls, chapter guide and tips for Krishna: Gokula to Mathura, a free 3D game from the life of Krishna in English and Tamil.',
+f'''<section class="hero small"><img src="/img/hero-krishna.jpg" alt="" width="1600" height="900" fetchpriority="high"><div><h1>Krishna: Gokula to Mathura</h1><p>A free 3D game in four chapters, and each one plays differently.</p><p class="go"><a class="btn" href="{KRISHNA}">Play now</a></p></div></section>
+<article class="wrap text">
+<h2>Controls</h2><div class="cols"><div><h3>On a phone</h3><ul><li>Slide on the left side to walk.</li><li>Slide on the right side to look around.</li><li>The large button plays the flute or strikes, depending on the chapter.</li><li>The small button jumps. In the last chapter it dodges.</li></ul><p>Hold the phone sideways for the widest view.</p></div>
+<div><h3>On a computer</h3><ul><li>W, A, S, D or the arrow keys to walk.</li><li>Move the mouse to look.</li><li>F to play the flute. Click or press F to strike.</li><li>Space to jump or dodge.</li><li>E for the power strike.</li><li>P to pause.</li></ul></div></div>
+<h2>Chapter 1: The Butter Thief</h2><p>Eight pots of butter stand near the houses. Carry them, three at a time at most, to your friends under the tree. Four women walk around the village, and the dots on the ground show how far each one can see. A light above her head grows when she notices you. If she sees you clearly she runs after you, so get behind a hut.</p><p>Each pot charges the flute. When you play it, everyone nearby stands still for a few seconds. If you are caught three times the chapter ends.</p>
+<h2>Chapter 2: Dance on Kaliya</h2><p>The serpent has five hoods. A white ring closes on one of them. Tap that hood when the ring meets the inner circle, and Krishna lands on it. Perfect timing calms Kaliya faster, and five in a row restores some health. The rings close faster as he calms down.</p>
+<h2>Chapter 3: Lifting the Hill</h2><p>First find three cows and three friends in the storm. They follow when you come close, and the arrow on screen points the way. A glowing circle on the ground means lightning is about to strike there.</p><p>When all six are safe, Krishna lifts the hill. Slide left or right to keep the light in the middle of the bar for seven nights. Now and then a calf runs out into the rain. Play the flute to call it back.</p>
+<h2>Chapter 4: The End of Kamsa</h2><p>Chanura and Mushtika come first, then the palace guards, then Kamsa. Tap to strike; every third blow is the heaviest. An enemy\u2019s hand glows before he hits, and that is the time to dodge. When Kamsa charges and misses, he is dazed for a moment and takes double damage. Once the ring around the sun button is full, use the power strike.</p>
+<h2>Questions</h2>{faq([('Is the game free?', 'Yes. You can play all four chapters without paying.'), ('Can I play in Tamil?', 'Yes. Tap the தமிழ் button on the first screen and all the text changes to Tamil. Where your phone has a Tamil voice, it reads the story aloud too.'), ('Is it suitable for children?', 'The first three chapters have no fighting between people. The last is a wrestling match and a sword fight, without blood.'), ('Is my progress saved?', 'Finished chapters and stars are saved in your browser. Clearing browser data removes them.')])}
+<p class="go"><a class="btn" href="{KRISHNA}">Play Krishna</a><a href="/krishna-story/">Read the story</a></p></article>
+<section class="wrap"><h2>Pictures from the game</h2>{shots([k[:3] for k in KR4])}</section>''',
+ '/img/krishna-3.jpg', game_ld('Krishna: Gokula to Mathura', KRISHNA, 'A 3D game in four chapters from the life of Krishna.', '/img/krishna-3.jpg', 'Adventure', ['en', 'ta']))
+
+page('/krishna-story/', 'Krishna\u2019s story in short: Inner Tamil Games',
+ 'The life of Krishna told briefly, from his birth in a prison in Mathura to the Bhagavad Gita, with the four moments you play in the game.',
+f'''<section class="hero small"><img src="/img/krishna-3.jpg" style="object-position:50% 60%" alt="" width="1280" height="720" fetchpriority="high"><div><h1>Krishna\u2019s story in short</h1><p>From a prison in Mathura to the field of Kurukshetra.</p></div></section>
+<article class="wrap text"><h2>Where it comes from</h2><p>Krishna\u2019s childhood is told in the Harivamsa and most fully in the Bhagavata Purana. His later life belongs to the Mahabharata. In Tamil, the Alvars sang of him as Kannan and Mayon, and Periyalvar wrote whole poems in the voice of his mother Yashoda.</p>
+<h2>The story</h2><ol class="kanda">{''.join(f'<li><h3>{n}</h3><p>{d}</p></li>' for n, d in KSTORY)}</ol>
+<h2>Who is who</h2><dl><dt>Krishna</dt><dd>The dark-skinned cowherd boy, also called Kannan in Tamil.</dd><dt>Balarama</dt><dd>His fair and very strong elder brother.</dd><dt>Yashoda and Nanda</dt><dd>The couple in Gokula who raise him.</dd><dt>Devaki and Vasudeva</dt><dd>The parents he was born to.</dd><dt>Kamsa</dt><dd>King of Mathura and brother of Devaki.</dd><dt>Indra</dt><dd>Lord of the rain, who learns humility at Govardhana.</dd></dl>
+<h2>What was made up for the game</h2><p>The eight pots, the people lost in the storm and the calf that runs into the rain were invented for play. So was the wave of palace guards. The four events themselves come from the old tellings.</p>
+<p class="go"><a class="btn" href="{KRISHNA}">Play the story</a><a href="/krishna/">How to play</a></p></article>''', '/img/krishna-3.jpg')
 
 page('/rama/', 'Rama: Path of Dharma, how to play',
  'Controls, chapter guide and tips for Rama: Path of Dharma, a free 3D archery game from the Ramayana in English and Tamil.',
@@ -86,19 +120,19 @@ f'''<section class="hero small"><img src="/img/rama-2.jpg" style="object-positio
 page('/about/', 'About Inner Tamil Games', 'Inner Tamil Games turns the stories of the Indian epics into free games you can play in the browser.',
 f'''<article class="wrap text first"><h1>About Inner Tamil Games</h1>
 <p>Inner Tamil shares spiritual stories. Here those stories become games, so that children and grown-ups can walk through an epic instead of only hearing about it.</p>
-<h2>What we care about</h2><ul><li><b>Respect for the story.</b> The game follows the epic, and we say so where something was made up for play.</li><li><b>Tamil and English.</b> Both the text and the storyteller's voice come in both languages.</li><li><b>Open and play.</b> No download and no account.</li></ul>
-<h2>The first game</h2><p><a href="/rama/">Rama: Path of Dharma</a> tells three chapters of the Ramayana as a 3D archery adventure.</p>{'<h2>Say hello</h2><p>Found a problem or have an idea? <a href="/contact/">Write to us</a>.</p>' if EMAIL else ''}</article>''')
+<h2>What we care about</h2><ul><li><b>Respect for the story.</b> The games follow the old tellings, and we say so where something was made up for play.</li><li><b>Tamil and English.</b> Every game can be played in both languages.</li><li><b>Open and play.</b> No download and no account.</li></ul>
+<h2>The games</h2><p><a href="/krishna/">Krishna: Gokula to Mathura</a> tells four chapters of Krishna\u2019s life. <a href="/rama/">Rama: Path of Dharma</a> tells three chapters of the Ramayana as a 3D archery adventure.</p>{'<h2>Say hello</h2><p>Found a problem or have an idea? <a href="/contact/">Write to us</a>.</p>' if EMAIL else ''}</article>''')
 
 if EMAIL:
     page('/contact/', 'Contact Inner Tamil Games', 'How to reach Inner Tamil Games about a problem, an idea or business.',
 f'''<article class="wrap text first"><h1>Contact</h1><p>Write to <a href="mailto:{EMAIL}">{EMAIL}</a>.</p><h2>Reporting a problem</h2><p>Please tell us which game it is, what happened, and which phone or browser you use. A screenshot helps.</p></article>''')
 
 page('/privacy/', 'Privacy: Inner Tamil Games', 'What theinnertamil.com and its games store and share.',
-f'''<article class="wrap text first"><h1>Privacy</h1><p>Last updated: 27 December 2026. This page covers theinnertamil.com and the game Rama: Path of Dharma on game.theinnertamil.com.</p>
+f'''<article class="wrap text first"><h1>Privacy</h1><p>Last updated: 27 December 2026. This page covers theinnertamil.com and the games Krishna: Gokula to Mathura and Rama: Path of Dharma on game.theinnertamil.com.</p>
 <h2>What you give us</h2><p>Nothing. There are no accounts, and we do not ask for your name, email or phone number.</p>
-<h2>What stays on your device</h2><p>The game saves finished chapters, stars and language in your own browser. Clearing your browser data removes them.</p>
+<h2>What stays on your device</h2><p>The games save finished chapters, stars and language in your own browser. Clearing your browser data removes them.</p>
 <h2>Who receives technical data</h2><p>The site runs on Cloudflare, and its lettering comes from Google Fonts. Like any web host, they receive your IP address and browser type when a page loads.</p>
-<h2>Ads</h2><p>There are no ads on these pages or in this game at the moment.</p>
+<h2>Ads</h2><p>There are no ads on these pages or in these games at the moment.</p>
 <h2>Changes</h2><p>If this changes, for example when ads are added, we will update this page first.</p></article>''')
 
 page('/terms/', 'Terms of use: Inner Tamil Games', 'The terms for playing the games on theinnertamil.com.',
@@ -108,7 +142,7 @@ page('/terms/', 'Terms of use: Inner Tamil Games', 'The terms for playing the ga
 <h2>No promises about uptime</h2><p>The games are offered as they are. We try to keep them working, but they may change or stop, and saved progress in your browser can be lost.</p>
 <h2>Links to others</h2><p>Ads and links can lead to other sites. Those sites have their own terms, and we do not control them.</p></article>''')
 
-page('/404.html', 'Page not found: Inner Tamil Games', 'This page does not exist.', '<article class="wrap text first"><h1>This page is not here</h1><p>The link may be old. The game is one tap away.</p><p class="go"><a class="btn" href="/">Go to the first page</a></p></article>', index=False)
+page('/404.html', 'Page not found: Inner Tamil Games', 'This page does not exist.', '<article class="wrap text first"><h1>This page is not here</h1><p>The link may be old. The games are one tap away.</p><p class="go"><a class="btn" href="/">Go to the first page</a></p></article>', index=False)
 
 (OUT / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(f'<url><loc>{SITE}{p}</loc></url>' for p in pages) + '</urlset>\n')
 (OUT / 'robots.txt').write_text(f'User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n')
@@ -125,17 +159,17 @@ nav{display:flex;flex-wrap:wrap;gap:0 24px}nav a{color:#fff1da;text-decoration:n
 .hero{position:relative;min-height:min(680px,78svh);display:flex;align-items:flex-end;overflow:hidden}.hero.small{min-height:min(460px,60svh)}
 .hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:70% 25%}
 .hero>div{position:relative;width:100%;padding:150px max(20px,calc(50vw - 600px)) 44px;background:linear-gradient(transparent,#3a0a1bb3 55%,#3a0a1b)}
-.hero p{max-width:36em;margin-top:10px;font-size:20px}
+.hero h2{font-size:clamp(32px,4.6vw,56px);color:#fff1da}.hero p{max-width:36em;margin-top:10px;font-size:20px}
 .go{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-top:20px!important}
 .btn{display:inline-flex;align-items:center;min-height:52px;padding:4px 32px;border-radius:12px;background:#ffc22e;color:#3a0a1b;font-size:20px;font-weight:700;text-decoration:none}.btn:hover{background:#ffd76f}.btn.line{background:#3a0a1bb3;color:#fff1da;box-shadow:inset 0 0 0 2px #fff1da}.btn.line:hover{background:#3a0a1b}
 .wrap{max-width:1240px;margin:auto;padding:52px 20px}.wrap>h2{margin-bottom:22px}
 .teal{background:#0a5a69}.teal .btn{color:#3a0a1b}
-.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:20px}figure{margin:0}.shots img{width:100%;border-radius:12px}dl{margin:8px 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 22px}dt{font-weight:600;color:#ffd06a}dd{margin:0}.kanda{list-style:none;padding:0;margin:0}.kanda li{margin:0 0 18px}.kanda h3{margin:0}.lessons{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:28px}.lessons img{width:100%;border-radius:12px}.lessons h3{margin:14px 0 6px;font-size:26px}.teal h2{color:#ffe08f}.teal .go{margin-top:20px}figcaption{padding-top:8px;font-weight:600}
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:20px}figure{margin:0}.shots img{width:100%;border-radius:12px}dl{margin:8px 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 22px}dt{font-weight:600;color:#ffd06a}dd{margin:0}.kanda{list-style:none;padding:0;margin:0}.kanda li{margin:0 0 18px}.kanda h3{margin:0}.lessons{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:28px}.lessons.two{grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr))}.lessons img{width:100%;border-radius:12px}.lessons h3{margin:14px 0 6px;font-size:26px}.teal h2{color:#ffe08f}.teal .go{margin-top:20px}figcaption{padding-top:8px;font-weight:600}
 .split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:12px 48px;align-items:start}.split p{font-size:20px}
 .text{max-width:860px}.text h2{margin:38px 0 10px}.text>h2:first-child{margin-top:0}.text p+p{margin-top:12px}.text h1+p{margin-top:14px;font-size:20px}.text ul{margin:8px 0;padding-left:22px}.text li{margin:5px 0}.text h3{margin-top:12px}.first{min-height:60svh}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:6px 40px}
 .faq details{border-bottom:1px solid #8a3350}.faq summary{cursor:pointer;padding:14px 0;font-weight:600;font-size:19px}.faq p{padding:0 0 16px}
 footer{background:#260511;padding:22px max(20px,calc(50vw - 600px));display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 28px}
-@media(max-width:760px){.split{grid-template-columns:minmax(0,1fr)}.wrap{padding-block:40px}nav{gap:0 18px}nav a{font-size:16px}.hero>div{padding-top:120px;padding-bottom:28px}.top{padding-block:10px 2px}.hero{min-height:min(620px,82svh)}}
+@media(max-width:760px){dl{grid-template-columns:minmax(0,1fr);gap:0}dd{margin-bottom:12px}.split{grid-template-columns:minmax(0,1fr)}.wrap{padding-block:40px}nav{gap:0 18px}nav a{font-size:16px}.hero>div{padding-top:120px;padding-bottom:28px}.top{padding-block:10px 2px}.hero{min-height:min(620px,82svh)}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 ''')
