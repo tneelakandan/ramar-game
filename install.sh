@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
-# Puts the Rama game on this server at game.theinnertamil.com. Safe to run again for updates.
+# Puts the Rama game on this server. Safe to run again for updates.
+# The server's own name gets the certificate; game.theinnertamil.com reaches the same site through Cloudflare.
 set -euo pipefail
-HOST=game.theinnertamil.com
+HOST=srv1371027.hstgr.cloud
+NAMES="$HOST game.theinnertamil.com"
 REPO=tneelakandan/ramar-game
 DIR=/var/www/ramar-game
 CONF=/etc/nginx/sites-available/ramar-game
@@ -23,7 +25,7 @@ cat > "$CONF" <<N
 server {
   listen 80;
   listen [::]:80;
-  server_name $HOST;
+  server_name $NAMES;
   root $DIR;
   index index.html;
   gzip on;
@@ -37,7 +39,7 @@ fi
 ln -sf "$CONF" /etc/nginx/sites-enabled/ramar-game
 nginx -t && { systemctl enable --now nginx; systemctl reload nginx; }
 if command -v ufw >/dev/null && ufw status | grep -q "Status: active"; then ufw allow 80/tcp; ufw allow 443/tcp; fi
-if certbot --nginx -d "$HOST" --non-interactive --agree-tos --register-unsafely-without-email --redirect --keep-until-expiring; then
+if certbot --nginx -d "$HOST" --non-interactive --agree-tos --register-unsafely-without-email --no-redirect --keep-until-expiring; then
   echo "DONE: https://$HOST"
 else
   echo "The game is up at http://$HOST but the secure certificate failed. Run this again in 15 minutes."

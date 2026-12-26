@@ -2,7 +2,7 @@
 // key காலியாக இருந்தால் சோதனை விளம்பரம் ஓடும். AppLixir அக்கவுண்ட் கிடைத்ததும் key-ஐ இங்கே போட்டால் உண்மையான வீடியோ ஓடும்.
 const AD={key:'',sdk:'https://cdn.applixir.com/applixir.app.v6.1.0.js',perRun:2,demoSec:8};
 // சொந்த இணையதளத்தில் உண்மையான விளம்பரம் வரும் வரை பட்டன் மறைந்திருக்கும்
-const adsOn=()=>!!AD.key||!location.hostname.endsWith('theinnertamil.com');
+const adsOn=()=>!!AD.key;
 // showAd() -> 'done' (முழுதும் பார்த்தார்) | 'skip' (பாதியில் மூடினார்) | 'none' (வீடியோ கிடைக்கவில்லை)
 const showAd=()=>{const box=document.getElementById('adbox');box.hidden=false;return(AD.key?adReal():adDemo()).catch(()=>'none').then(r=>{box.hidden=true;return r})};
 function adDemo(){return new Promise(ok=>{const d=document.getElementById('addemo'),n=document.getElementById('adn'),x=document.getElementById('adx');d.hidden=false;let s=AD.demoSec;
