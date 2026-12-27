@@ -1,13 +1,13 @@
 // iyarkaiuram.in: serves the pages from one fixed version of the repository and checks plant photos with Workers AI.
-import{DurableObject}from'cloudflare:workers';
 const REV='__REV__',BASE='https://raw.githubusercontent.com/tneelakandan/ramar-game/'+REV+'/public/uram/';
 const FILES=new Set('__FILES__'.split(' ')),IDS='__IDS__'.split(' '),PER_PERSON=8,PER_DAY=900;
 const TYPE={html:'text/html; charset=utf-8',css:'text/css; charset=utf-8',js:'text/javascript; charset=utf-8',svg:'image/svg+xml',jpg:'image/jpeg',txt:'text/plain; charset=utf-8',xml:'application/xml; charset=utf-8'};
 const SAFE={'x-content-type-options':'nosniff','referrer-policy':'strict-origin-when-cross-origin','permissions-policy':'camera=(), microphone=(), geolocation=()','x-frame-options':'SAMEORIGIN','content-security-policy':"default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'"};
 const json=(o,status=200)=>new Response(JSON.stringify(o),{status,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store',...SAFE}});
 const day=()=>new Date(Date.now()+198e5).toISOString().slice(0,10); // the day in India
-// counts today's checks, one visitor and everybody, in one place so that nobody can slip past by asking twice at once
-export class Count extends DurableObject{async take(who,d){const s=this.ctx.storage;if(await s.get('day')!==d){await s.deleteAll();await s.put('day',d)}const a=await s.get('w'+who)||0,b=await s.get('all')||0;if(a>=PER_PERSON)return-1;if(b>=PER_DAY)return-2;await s.put({['w'+who]:a+1,all:b+1});return PER_PERSON-a-1}}
+// counts today's checks in a small table; each step is one atomic write, so asking many times at once does not get past it
+const bump=(env,d,who)=>env.DB.prepare('INSERT INTO n(d,w,c)VALUES(?1,?2,1) ON CONFLICT(d,w) DO UPDATE SET c=c+1 RETURNING c').bind(d,who).first('c');
+async function take(env,d,who){const a=await bump(env,d,who);if(a>PER_PERSON)return-1;const b=await bump(env,d,'all');if(b===1)await env.DB.prepare('DELETE FROM n WHERE d<?1').bind(d).run();return b>PER_DAY?-2:PER_PERSON-a}
 const ASK=`You are a careful plant pathologist for home gardeners and farmers in Tamil Nadu. Look at the photo: spots and their rings, powder, rust dust, curling, holes, tunnels, insects under leaves, webbing, and whether yellowing is on old or new leaves.
 Reply with JSON only: {"plant":true or false,"name":"common Tamil name of the plant, empty if unsure","problem":"one id","alt":"second most likely id or empty","confidence":"low|medium|high"}
 Allowed ids: healthy, unsure, ${IDS.join(', ')}.
@@ -19,7 +19,7 @@ async function check(req,env){
   const b=new Uint8Array(await req.arrayBuffer());if(b.length<1500||b.length>9e5||b[0]!==255||b[1]!==216||b[2]!==255)return bad(400,'இந்தப் படத்தைத் திறக்க முடியவில்லை.');
   let ip=req.headers.get('cf-connecting-ip')||'';if(ip.includes(':'))ip=ip.split(':').slice(0,4).join(':');const d=day();
   const h=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(env.SALT+d+ip))),who=[...h.slice(0,12)].map(x=>x.toString(16).padStart(2,'0')).join('');
-  const left=await env.COUNT.get(env.COUNT.idFromName('all')).take(who,d);
+  const left=await take(env,d,who);
   if(left===-1)return bad(429,'இன்றைய சோதனைகள் முடிந்துவிட்டன. நாளை மறுபடி வாருங்கள்.');if(left===-2)return bad(429,'இன்று பலர் பயன்படுத்திவிட்டார்கள். நாளை மறுபடி முயலுங்கள்.');
   let s='';for(let i=0;i<b.length;i+=32768)s+=String.fromCharCode(...b.subarray(i,i+32768));
   try{const a=await env.AI.run('@cf/google/gemma-4-26b-a4b-it',{messages:[{role:'user',content:[{type:'text',text:ASK},{type:'image_url',image_url:{url:'data:image/jpeg;base64,'+btoa(s)}}]}],max_tokens:300,temperature:.1,chat_template_kwargs:{enable_thinking:false}});
