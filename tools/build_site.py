@@ -4,7 +4,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from articles import A as ARTICLES
 OUT = pathlib.Path(os.environ.get('SITE_OUT') or pathlib.Path(__file__).resolve().parent.parent / 'public' / 'site')
 SITE = 'https://theinnertamil.com'
-EMAIL = os.environ.get('SITE_EMAIL', '')            # the contact page and its links appear once this is filled in
+EMAIL = os.environ.get('SITE_EMAIL', 'openclawnk@gmail.com')            # shown on the contact and privacy pages
 RAMA = 'https://game.theinnertamil.com/rama/'
 KRISHNA = 'https://game.theinnertamil.com/krishna/'
 PARASHU = 'https://game.theinnertamil.com/parashurama/'
