@@ -1,0 +1,51 @@
+// Shared by every mini game: drawing surface, touch, score, sound, language, start and end cards.
+const {sin,cos,abs,min,max,PI,hypot,floor,sqrt,atan2,random,round}=Math,TAU=PI*2;
+let LANG='en';try{if(localStorage.getItem('ramar-lang')==='ta')LANG='ta'}catch{}
+const T=(en,ta)=>LANG==='ta'?ta:en,cl=(v,a,b)=>v<a?a:v>b?b:v,mix=(a,b,t)=>a+(b-a)*t,ri=n=>floor(random()*n),pick=a=>a[ri(a.length)],shuffle=a=>{for(let i=a.length;i-->1;){const j=ri(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const W=400,H=640,$=i=>document.getElementById(i);
+const K={s:'start',score:0,t:0,fx:[],txt:[],shake:0,mute:false,
+ get(k,d){try{const v=localStorage.getItem('mini-'+K.g.id+'-'+k);return v==null?d:JSON.parse(v)}catch{return d}},put(k,v){try{localStorage.setItem('mini-'+K.g.id+'-'+k,JSON.stringify(v))}catch{}},
+ add(n){K.score+=n;K.hud()},
+ hud(){const g=K.g;if(g.levels)$('sc').innerHTML=T('Level ','நிலை ')+K.level+(g.sub?`<small>${g.sub()}</small>`:'');else $('sc').innerHTML=K.score+`<small>${T('Best ','சிறந்தது ')+max(K.best,K.score)}</small>`},
+ play(){K.s='play';K.score=0;K.fx=[];K.txt=[];K.shake=0;$('ov').hidden=true;K.g.start();K.hud()},
+ over(why){if(K.s!=='play')return;K.s='end';const nb=!K.g.levels&&K.score>K.best;if(nb){K.best=K.score;K.put('best',K.best)}K.snd(nb?'win':'lose');setTimeout(()=>K.card(T('Game over','ஆட்டம் முடிந்தது'),(why||'')+(nb?' '+T('A new best!','புதிய சாதனை!'):''),T('Play again','மீண்டும் விளையாடு'),K.g.levels?null:K.score),650)},
+ win(){if(K.s!=='play')return;K.s='end';K.snd('win');const was=K.level;K.level++;K.put('level',K.level);for(let i=0;i<40;i++)K.pop(W/2+(random()-.5)*260,H*.4+(random()-.5)*160,pick(['#ffbf3a','#ff6a5a','#4ad0b0','#fff']),1,260);setTimeout(()=>K.card(T('Level ','நிலை ')+was+T(' done!',' முடிந்தது!'),'',T('Next level','அடுத்த நிலை')),800)},
+ card(h,p,b,big){$('ov').innerHTML=`<div class="p"><h1>${h}</h1>${big!=null?`<div class="big">${big}</div>`:''}${p?`<p>${p}</p>`:''}<button id="go">${b}</button><div class="l"><a href="${HOME}">${T('More games','மற்ற கேம்கள்')}</a><button id="lg">${LANG==='ta'?'English':'தமிழ்'}</button></div></div>`;$('ov').hidden=false;$('go').onclick=()=>{K.wake();K.play()};$('lg').onclick=()=>{try{localStorage.setItem('ramar-lang',LANG==='ta'?'en':'ta')}catch{}location.reload()}},
+ pop(x,y,c,n=8,v=160){for(let i=0;i<n;i++){const a=random()*TAU,s=v*(.3+random()*.7);K.fx.push({x,y,vx:cos(a)*s,vy:sin(a)*s-60,l:.7,c,r:2+random()*4})}},
+ say(s,x,y,c='#fff'){K.txt.push({s,x,y,l:.9,c})},
+ wake(){if(!K.ac)try{K.ac=new(window.AudioContext||webkitAudioContext)()}catch{}K.ac&&K.ac.state==='suspended'&&K.ac.resume()},
+ tone(f,d=.12,v=.16,ty='triangle',at=0,f2){const a=K.ac;if(!a||K.mute||a.state!=='running')return;const t=a.currentTime+at,o=a.createOscillator(),g=a.createGain();o.type=ty;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d)},
+ snd(k,n=0){({tap:()=>K.tone(520,.07,.1),move:()=>K.tone(330,.06,.07),good:()=>[0,4,7].forEach((s,i)=>K.tone(440*2**((s+n)/12),.16,.13,'triangle',i*.05)),hit:()=>K.tone(180,.12,.2,'square',0,80),whoosh:()=>K.tone(300,.16,.09,'sine',0,760),lose:()=>[7,4,0].forEach((s,i)=>K.tone(260*2**(s/12),.24,.15,'triangle',i*.14)),win:()=>[0,4,7,12].forEach((s,i)=>K.tone(440*2**(s/12),.24,.15,'triangle',i*.09))})[k]?.()}};
+const HOME='https://theinnertamil.com/mini-games/';
+const rr=(g,x,y,w,h,r,c)=>{g.beginPath();g.roundRect(x,y,w,h,r);if(c){g.fillStyle=c;g.fill()}},disc=(g,x,y,r,c)=>{g.beginPath();g.arc(x,y,r,0,TAU);g.fillStyle=c;g.fill()},text=(g,s,x,y,z,c='#fff',al='center')=>{g.font=`700 ${z}px Arima,"Noto Sans Tamil",sans-serif`;g.textAlign=al;g.textBaseline='middle';g.fillStyle=c;g.fillText(s,x,y+z*.06)};
+const shade=(h,k)=>{const n=parseInt(h.slice(1),16),f=v=>cl(round(k>0?v+(255-v)*k:v*(1+k)),0,255);return`rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`};
+// a glossy tile used by several games
+const tile=(g,x,y,s,c,r=.18)=>{rr(g,x,y+s*.06,s,s,s*r,shade(c,-.38));rr(g,x,y,s,s*.95,s*r,c);rr(g,x+s*.09,y+s*.07,s*.82,s*.24,s*.12,shade(c,.32))};
+// twelve small pictures, drawn in code
+const PIC=['lotus','mango','lamp','bell','drum','sun','leaf','moon','fish','pot','star','flower'];
+function pic(g,k,x,y,s){g.save();g.translate(x,y);g.scale(s/50,s/50);g.lineWidth=3;g.lineCap=g.lineJoin='round';const f=(c,p)=>{g.fillStyle=c;g.fill(new Path2D(p))},l=(c,p,w=3)=>{g.strokeStyle=c;g.lineWidth=w;g.stroke(new Path2D(p))},el=(c,a,b,p,q,r=0)=>{g.beginPath();g.ellipse(a,b,p,q,r,0,TAU);g.fillStyle=c;g.fill()};
+ ({lotus(){for(const[a,c]of[[-1.05,'#e0568a'],[1.05,'#e0568a'],[-.55,'#f07aa6'],[.55,'#f07aa6'],[0,'#ffa6c6']]){g.save();g.translate(0,14);g.rotate(a);f(c,'M0 0C-12-10-10-26 0-34 10-26 12-10 0 0z');g.restore()}l('#2f9a5a','M-16 18Q0 24 16 18')},
+  mango(){f('#ffab2e','M-4-16C14-20 22-4 16 9 10 21-8 22-15 11-21 0-16-13-4-16z');f('#ff7a3a','M10-10C19-2 16 14 4 18 14 8 14 0 10-10z');l('#6a4320','M-3-16L1-23');f('#3fa54a','M1-22C8-29 17-26 20-20 13-17 6-17 1-22z')},
+  lamp(){f('#ffcf3a','M0-24C9-13 8-4 0-2-8-4-9-13 0-24z');f('#ff7a2a','M0-15C4-9 4-4 0-3-4-4-4-9 0-15z');f('#c0592a','M-21 0H21C19 12 10 17 0 17S-19 12-21 0z');f('#8a3a1a','M-9 17H9L12 22H-12z')},
+  bell(){f('#ffbf3a','M-15 11C-9 5-13-15 0-17 13-15 9 5 15 11z');f('#d8901a','M-18 11H18V15H-18z');el('#b06a10',0,19,4,4);l('#d8901a','M-4-19a4 4 0 118 0')},
+  drum(){f('#b8452a','M-19-9C-8-15 8-15 19-9V9C8 15-8 15-19 9z');el('#fff0d0',-19,0,4,9.5);el('#fff0d0',19,0,4,9.5);l('#ffcf6a','M-15-9L-5 11 5-11 15 9',2)},
+  sun(){for(let i=0;i<8;i++){g.save();g.rotate(i*PI/4);f('#ff9a2a','M-5-14L0-25 5-14z');g.restore()}el('#ffcf3a',0,0,14,14);el('#ffe38a',-3,-4,6,5)},
+  leaf(){f('#3fb060','M0 22C-20 8-18-12 0-23 18-12 20 8 0 22z');l('#227a42','M0 20V-14M0 6L-9-2M0 6L9-2M0-4L-7-10M0-4L7-10',2.2)},
+  moon(){f('#cfe0ff','M8-21A22 22 0 1019 13 18 18 0 018-21z');el('#a9c0f0',-7,4,3,3);el('#a9c0f0',1,13,2.2,2.2)},
+  fish(){f('#2fb6c8','M-13 0C-4-15 12-13 21 0 12 13-4 15-13 0z');f('#1f8a9a','M-11 0L-24-11V11z');el('#fff',11,-3,3.6,3.6);el('#222',12,-3,1.8,1.8);l('#1f8a9a','M2-9Q7 0 2 9',2)},
+  pot(){f('#c8643a','M-10-12C-24-4-22 20 0 20S24-4 10-12z');f('#a04a26','M-13-17H13V-11H-13z');l('#ffe2b0','M-17 2L-11-4-5 2 1-4 7 2 13-4 17 1',2.4)},
+  star(){f('#ffcf3a','M0-23L6-8 22-7 10 4 14 20 0 11-14 20-10 4-22-7-6-8z')},
+  flower(){for(let i=0;i<6;i++){g.save();g.rotate(i*PI/3);el('#ff7a3a',0,-13,7,10);g.restore()}el('#ffcf3a',0,0,8,8)}})[PIC[k%12]]();g.restore()}
+function Mini(G){K.g=G;document.title=T(...G.name);document.documentElement.lang=LANG;const bg=G.bg||['#5a1a4a','#2b1040'];document.documentElement.style.setProperty('--bg',bg[1]);document.body.style.background=`linear-gradient(${bg[0]},${bg[1]}) fixed`;
+ document.body.insertAdjacentHTML('beforeend',`<div id="bar"><a href="${HOME}" aria-label="${T('All mini games','எல்லா மினி கேம்களும்')}"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></svg></a><div id="sc"></div>${G.undo?`<button id="un" aria-label="${T('Undo','பின்வாங்கு')}"><svg viewBox="0 0 24 24"><path d="M9 7L4 12l5 5M4 12h10a5 5 0 010 10"/></svg></button>`:''}<button id="rs" aria-label="${T('Restart','மறுபடி தொடங்கு')}"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 10-2.300 6M20 4v7h-7"/></svg></button><button id="mu" aria-label="${T('Sound','ஒலி')}"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="wv" d="M16.500 8.500a5 5 0 010 7M19 6a8.500 8.500 0 010 12"/></svg></button></div><canvas id="c"></canvas><div id="ov"></div>`);
+ const c=$('c'),g=c.getContext('2d');K.best=K.get('best',0);K.level=K.get('level',1);let sc=1,last=0;
+ const fit=()=>{const top=$('bar').offsetHeight,w=innerWidth,h=innerHeight-top;sc=min(w/W,h/H);const d=min(devicePixelRatio||1,2.5);c.style.width=W*sc+'px';c.style.height=H*sc+'px';c.width=round(W*sc*d);c.height=round(H*sc*d);g.setTransform(c.width/W,0,0,c.height/H,0,0)};addEventListener('resize',fit);fit();
+ const xy=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)/sc,(e.clientY-r.top)/sc]};let pid=null;
+ // the whole page listens, so a thumb beside the board still counts
+ addEventListener('pointerdown',e=>{if(e.target.closest('#bar,#ov'))return;e.preventDefault();K.wake();if(K.s!=='play'||pid!==null)return;pid=e.pointerId;G.down?.(...xy(e))});addEventListener('pointermove',e=>{if(e.pointerId===pid&&K.s==='play')G.move?.(...xy(e))});const up=e=>{if(e.pointerId===pid){pid=null;if(K.s==='play')G.up?.(...xy(e))}};addEventListener('pointerup',up);addEventListener('pointercancel',up);document.addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('touchmove',e=>{if(!e.target.closest('#ov'))e.preventDefault()},{passive:false});
+ addEventListener('keydown',e=>{if(K.s!=='play'||e.target.closest('button,a'))return;const k={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',Space:'go',Enter:'go'}[e.code];if(k&&G.key){e.preventDefault();G.key(k)}});
+ $('rs').onclick=()=>{K.wake();$('rs').blur();K.play()};$('mu').onclick=()=>{K.mute=!K.mute;$('wv').style.display=K.mute?'none':'';$('mu').blur()};if(G.undo)$('un').onclick=()=>{$('un').blur();if(K.s==='play')G.undo()};
+ K.step=dt=>{K.t+=dt;if(K.s==='play')G.frame?.(dt);K.shake=max(0,K.shake-dt*30);for(const p of K.fx){p.l-=dt;p.vy+=420*dt;p.x+=p.vx*dt;p.y+=p.vy*dt}K.fx=K.fx.filter(p=>p.l>0);for(const p of K.txt){p.l-=dt;p.y-=40*dt}K.txt=K.txt.filter(p=>p.l>0)};
+ K.draw=()=>{g.clearRect(0,0,W,H);g.save();if(K.shake)g.translate((random()-.5)*K.shake,(random()-.5)*K.shake);G.draw(g);for(const p of K.fx){g.globalAlpha=cl(p.l*2,0,1);disc(g,p.x,p.y,p.r,p.c)}for(const p of K.txt){g.globalAlpha=cl(p.l*2,0,1);g.lineWidth=5;g.strokeStyle='rgba(30,10,40,.8)';g.font='700 26px Arima,"Noto Sans Tamil",sans-serif';g.textAlign='center';g.strokeText(p.s,p.x,p.y+1.5);text(g,p.s,p.x,p.y,26,p.c)}g.globalAlpha=1;g.restore()};
+ G.start();K.hud();K.card(T(...G.name),T(...G.how),T('Play','விளையாடு'));K.s='start';
+ const loop=t=>{requestAnimationFrame(loop);const dt=min((t-last)/1e3||0,.04);last=t;if(document.hidden)return;K.step(dt);K.draw()};if(!self.TEST)requestAnimationFrame(loop);document.addEventListener('visibilitychange',()=>{if(document.hidden)K.ac?.suspend();else K.ac?.resume()})}
