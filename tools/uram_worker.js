@@ -1,5 +1,5 @@
 // iyarkaiuram.in: serves the pages from one fixed version of the repository and checks plant photos with Workers AI.
-const REV='__REV__',BASE='https://raw.githubusercontent.com/tneelakandan/ramar-game/'+REV+'/public/uram/';
+const REV='__REV__',BASE='https://raw.githubusercontent.com/tneelakandan/ramar-game/'+REV+'/public/uram/',LIVE=BASE.replace(REV,'main');
 const FILES=new Set('__FILES__'.split(' ')),IDS='__IDS__'.split(' '),PER_PERSON=8,PER_DAY=900;
 const TYPE={html:'text/html; charset=utf-8',css:'text/css; charset=utf-8',js:'text/javascript; charset=utf-8',svg:'image/svg+xml',jpg:'image/jpeg',txt:'text/plain; charset=utf-8',xml:'application/xml; charset=utf-8'};
 const SAFE={'strict-transport-security':'max-age=15552000','x-content-type-options':'nosniff','referrer-policy':'strict-origin-when-cross-origin','permissions-policy':'camera=(), microphone=(), geolocation=()','x-frame-options':'SAMEORIGIN','content-security-policy':"default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'"};
@@ -32,6 +32,7 @@ export default{async fetch(req,env){
   if(u.pathname==='/api/check')return req.method==='POST'?check(req,env):json({error:'POST'},405);
   if(req.method!=='GET'&&req.method!=='HEAD')return json({error:'GET'},405);
   let p=u.pathname.slice(1),status=200;if(/\.php$/.test(p))return Response.redirect('https://iyarkaiuram.in/'+(p==='govt_subsidies.php'?'schemes/':p==='post.php'?'guides/':''),301);
-  if(p&&!p.endsWith('/')&&FILES.has(p+'/index.html'))return Response.redirect('https://iyarkaiuram.in/'+p+'/',301);if(!p||p.endsWith('/'))p+='index.html';if(!FILES.has(p)){p='404.html';status=404}
-  const r=await fetch(BASE+p,{cf:{cacheEverything:true,cacheTtl:2592000}});if(!r.ok)return new Response('Please try again in a minute',{status:502,headers:{'cache-control':'no-store'}});
+  if(p&&!p.endsWith('/')&&FILES.has(p+'/index.html'))return Response.redirect('https://iyarkaiuram.in/'+p+'/',301);if(!p||p.endsWith('/'))p+='index.html';// words (pages, sitemap) follow the newest version, so the daily note needs no deploy; scripts, styles and pictures stay fixed
+  if(!FILES.has(p)&&!/^daily\/([a-z0-9-]{1,90}\/)?index\.html$/.test(p)){p='404.html';status=404}
+  let r;if(/\.(html|xml)$/.test(p)){r=await fetch(LIVE+p,{cf:{cacheEverything:true,cacheTtlByStatus:{'200-299':600,'404':30,'500-599':0}}});if(r.status===404){status=404;r=await fetch(BASE+'404.html')}}else r=await fetch(BASE+p,{cf:{cacheEverything:true,cacheTtl:2592000}});if(!r.ok)return new Response('Please try again in a minute',{status:502,headers:{'cache-control':'no-store'}});
   const x=p.split('.').pop();return new Response(req.method==='HEAD'?null:r.body,{status,headers:{'content-type':TYPE[x],'cache-control':x==='html'?'no-cache':'public, max-age=3600',...SAFE}})}};
