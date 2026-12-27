@@ -5,6 +5,7 @@ from articles import A as ARTICLES
 OUT = pathlib.Path(os.environ.get('SITE_OUT') or pathlib.Path(__file__).resolve().parent.parent / 'public' / 'site')
 SITE = 'https://theinnertamil.com'
 EMAIL = os.environ.get('SITE_EMAIL', 'openclawnk@gmail.com')            # shown on the contact and privacy pages
+ADSENSE = 'pub-3168449347676408'   # empty takes the ad code and ads.txt off the site
 RAMA = 'https://game.theinnertamil.com/rama/'
 KRISHNA = 'https://game.theinnertamil.com/krishna/'
 PARASHU = 'https://game.theinnertamil.com/parashurama/'
@@ -19,7 +20,7 @@ def page(path, title, desc, body, image='/img/hero-rama.jpg', ld=None, index=Tru
 <title>{title}</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="{desc}">{'' if index else '<meta name="robots" content="noindex">'}
-<link rel="canonical" href="{SITE}{path}"><link rel="icon" href="/icon.svg">
+<link rel="canonical" href="{SITE}{path}"><link rel="icon" href="/icon.svg">{f'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-{ADSENSE}" crossorigin="anonymous"></script>' if ADSENSE and index else ''}
 <meta property="og:site_name" content="Inner Tamil Games"><meta property="og:type" content="website"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{SITE}{path}"><meta property="og:image" content="{SITE}{image}"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Mukta:wght@400;600&display=swap">
 <link rel="stylesheet" href="/style.css?v=7">{f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>' if ld else ''}
@@ -220,7 +221,7 @@ f'''<article class="wrap text first"><h1>Privacy</h1><p>Last updated: 27 Decembe
 <h2>What you give us</h2><p>Nothing. There are no accounts, and we do not ask for your name, email or phone number.</p>
 <h2>What stays on your device</h2><p>The games save finished chapters, levels, best scores, stars and language in your own browser. Clearing your browser data removes them.</p>
 <h2>Who receives technical data</h2><p>The site runs on Cloudflare, and its lettering comes from Google Fonts. Like any web host, they receive your IP address and browser type when a page loads.</p>
-<h2>Ads and cookies</h2><p>There are no ads on theinnertamil.com or in the games named above today. We plan to show ads from Google on the pages of theinnertamil.com. When they appear, this is how they work:</p><ul><li>Third party vendors, including Google, use cookies to serve ads based on your earlier visits to this website or other websites.</li><li>Google\u2019s advertising cookies let Google and its partners serve ads to you based on your visits to this site and other sites on the internet.</li><li>These companies may place and read cookies on your browser, or use web beacons and IP addresses, to choose ads, count views and prevent fraud.</li></ul><p>You can turn off personalised ads in <a href="https://adssettings.google.com/">Google\u2019s Ads Settings</a>, and opt out of some other vendors at <a href="https://www.aboutads.info/choices/">aboutads.info</a>. Google explains <a href="https://policies.google.com/technologies/partner-sites">how it uses information from sites like this one</a>. Where the law asks for it, you will be asked for your consent first.</p><p>Our mini games on play.theinnertamil.com already show ads from another company, Playgama. They have <a href="{MINI}privacy.html">their own privacy page</a>.</p>
+<h2>Ads and cookies</h2><p>The pages of theinnertamil.com load Google\u2019s advertising code (AdSense), and ads from Google may appear on them. The games named above have no ads. This is how Google\u2019s ads work:</p><ul><li>Third party vendors, including Google, use cookies to serve ads based on your earlier visits to this website or other websites.</li><li>Google\u2019s advertising cookies let Google and its partners serve ads to you based on your visits to this site and other sites on the internet.</li><li>These companies may place and read cookies on your browser, or use web beacons and IP addresses, to choose ads, count views and prevent fraud.</li></ul><p>You can turn off personalised ads in <a href="https://adssettings.google.com/">Google\u2019s Ads Settings</a>, and opt out of some other vendors at <a href="https://www.aboutads.info/choices/">aboutads.info</a>. Google explains <a href="https://policies.google.com/technologies/partner-sites">how it uses information from sites like this one</a>. Where the law asks for it, you will be asked for your consent first.</p><p>Our mini games on play.theinnertamil.com already show ads from another company, Playgama. They have <a href="{MINI}privacy.html">their own privacy page</a>.</p>
 <h2>Children</h2><p>The games and stories are meant for the whole family. We do not ask anyone for personal details, children included.</p>
 <h2>Changes</h2><p>If anything here changes, we will update this page and the date at the top.</p>{'<h2>Questions</h2><p>Write to <a href="mailto:' + EMAIL + '">' + EMAIL + '</a>.</p>' if EMAIL else ''}</article>''')
 
@@ -234,6 +235,8 @@ page('/terms/', 'Terms of use: Inner Tamil Games', 'The terms for playing the ga
 page('/404.html', 'Page not found: Inner Tamil Games', 'This page does not exist.', '<article class="wrap text first"><h1>This page is not here</h1><p>The link may be old. The games are one tap away.</p><p class="go"><a class="btn" href="/">Go to the first page</a></p></article>', index=False)
 
 (OUT / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(f'<url><loc>{SITE}{p}</loc></url>' for p in pages) + '</urlset>\n')
+# the subdomain lines tell ad buyers that those addresses keep their own ads.txt (Playgama)
+(OUT / 'ads.txt').write_text(f'google.com, {ADSENSE}, DIRECT, f08c47fec0942fa0\nsubdomain=play.theinnertamil.com\nsubdomain=sweets.theinnertamil.com\n' if ADSENSE else '')
 (OUT / 'robots.txt').write_text(f'User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n')
 (OUT / 'icon.svg').write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" rx="5" fill="#6d1230"/><path d="M7 5c7 1 11 6 11 14M7 5l11 14" fill="none" stroke="#ffc22e" stroke-width="2" stroke-linecap="round"/><path d="M5 18L16 9M16 9h-4M16 9v4" fill="none" stroke="#fff4de" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>')
 (OUT / 'style.css').write_text('''*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:20px}
