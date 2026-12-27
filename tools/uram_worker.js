@@ -32,7 +32,7 @@ export default{async fetch(req,env){
   if(u.pathname==='/api/check')return req.method==='POST'?check(req,env):json({error:'POST'},405);
   if(req.method!=='GET'&&req.method!=='HEAD')return json({error:'GET'},405);
   let p=u.pathname.slice(1),status=200;if(/\.php$/.test(p))return Response.redirect('https://iyarkaiuram.in/'+(p==='govt_subsidies.php'?'schemes/':p==='post.php'?'guides/':''),301);
-  if(p&&!p.endsWith('/')&&FILES.has(p+'/index.html'))return Response.redirect('https://iyarkaiuram.in/'+p+'/',301);if(!p||p.endsWith('/'))p+='index.html';// words (pages, sitemap) follow the newest version, so the daily note needs no deploy; scripts, styles and pictures stay fixed
+  if(p&&!p.endsWith('/')&&(FILES.has(p+'/index.html')||/^(daily|schemes)(\/[a-z0-9-]{1,90})?$/.test(p)))return Response.redirect('https://iyarkaiuram.in/'+p+'/',301);if(!p||p.endsWith('/'))p+='index.html';// words (pages, sitemap) follow the newest version, so the daily note needs no deploy; scripts, styles and pictures stay fixed
   if(!FILES.has(p)&&!/^(daily|schemes)\/([a-z0-9-]{1,90}\/)?index\.html$/.test(p)){p='404.html';status=404}
   let r;if(/\.(html|xml)$/.test(p)){r=await fetch(LIVE+p,{cf:{cacheEverything:true,cacheTtlByStatus:{'200-299':600,'404':30,'500-599':0}}});if(r.status===404){status=404;r=await fetch(BASE+'404.html')}}else r=await fetch(BASE+p,{cf:{cacheEverything:true,cacheTtl:2592000}});if(!r.ok)return new Response('Please try again in a minute',{status:502,headers:{'cache-control':'no-store'}});
   const x=p.split('.').pop();return new Response(req.method==='HEAD'?null:r.body,{status,headers:{'content-type':TYPE[x],'cache-control':x==='html'?'no-cache':'public, max-age=3600',...SAFE}})}};
