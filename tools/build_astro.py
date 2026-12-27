@@ -3,7 +3,7 @@ import json, pathlib, sys
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import astro_data as D
 OUT = pathlib.Path(__file__).resolve().parent.parent / 'public' / 'astro'
-SITE = 'https://astrotamil.life'; V = 1
+SITE = 'https://astrotamil.life'; V = 2
 NAV = [('/', 'ஜாதகம்'), ('/rasi-palan/', 'இன்றைய ராசி பலன்'), ('/panchangam/', 'பஞ்சாங்கம்'), ('/porutham/', 'திருமணப் பொருத்தம்'), ('/natchathiram/', '27 நட்சத்திரங்கள்')]
 cities = []
 for line in D.CITY.split('\n'):
@@ -13,7 +13,7 @@ for line in D.CITY.split('\n'):
 assert len(D.STAR) == 27 and len(D.YEAR) == 60 and len(D.YOGA) == 27 and all(len(x) == 12 for x in (D.RASI, D.RT, D.LT, D.HOUSE, D.DAY, D.MONTH))
 pages = []
 def page(path, title, desc, body, js=False, index=True, ld=None):
-    nav = ''.join(f'<a href="{u}"{" aria-current=page" if u == path else ""}>{t}</a>' for u, t in NAV)
+    nav = ''.join(f'<a href="{u}"{" aria-current=page" if u == path or u != "/" and path.startswith(u) else ""}>{t}</a>' for u, t in NAV)
     s = ''.join(f'<script src="/{f}.js?v={V}" defer></script>' for f in ('engine', 'text', 'app')) if js else ''
     h = f'''<!DOCTYPE html>
 <html lang="ta"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title><meta name="description" content="{desc}">{'' if index else '<meta name="robots" content="noindex">'}
@@ -45,6 +45,51 @@ page('/', 'இலவச ஜாதகம் தமிழில்: பிறந�
 <h2>இதையும் பாருங்கள்</h2><div class="links"><a href="/rasi-palan/">இன்றைய ராசி பலன்</a><a href="/panchangam/">இன்றைய பஞ்சாங்கம், ராகு காலம்</a><a href="/porutham/">பத்துப் பொருத்தம்</a><a href="/natchathiram/">உங்கள் நட்சத்திரத்தின் குணம்</a></div></section>''', js=True,
  ld={'@context': 'https://schema.org', '@type': 'WebApplication', 'name': 'அஸ்ட்ரோ தமிழ் ஜாதகம்', 'url': SITE + '/', 'applicationCategory': 'LifestyleApplication', 'operatingSystem': 'Any', 'inLanguage': 'ta', 'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'INR'}})
 page('/rasi-palan/', 'இன்றைய ராசி பலன், 12 ராசிகளுக்கும் | அஸ்ட்ரோ தமிழ்', 'இன்று சந்திரன் இருக்கும் ராசியை வைத்து 12 ராசிகளுக்கும் இன்றைய பலன், சந்திராஷ்டமம், சனி, குரு நிலை.', '<section class="wrap first"><h1>இன்றைய ராசி பலன்</h1><p class="lead" id="rd">உங்கள் ராசியைத் தொடுங்கள்.</p><div id="rp"><noscript>இந்தப் பக்கத்துக்கு JavaScript தேவை.</noscript></div><h2>இது எப்படி வருகிறது?</h2><p>இன்று சந்திரன் எந்த ராசியில் இருக்கிறது என்று கணக்கிட்டு, அது உங்கள் ராசியிலிருந்து எத்தனையாவது வீடு என்று பார்க்கிறோம். இது "கோசாரம்" என்ற மரபு முறை. உங்கள் முழு ஜாதகத்தையும் பார்க்க <a href="/">பிறந்த விவரம் கொடுங்கள்</a>.</p></section>', js=True)
+# the daily rasi palan: one checked file for each day in content/astro/palan, one page for each day
+import datetime, difflib, html, re, subprocess
+ROOT = OUT.parent.parent
+EN = 'ஜனவரி பிப்ரவரி மார்ச் ஏப்ரல் மே ஜூன் ஜூலை ஆகஸ்ட் செப்டம்பர் அக்டோபர் நவம்பர் டிசம்பர்'.split()
+TODAY = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=5, minutes=30)).date()
+PART = (('palan', '', 60, 260), ('work', 'வேலை, பணம்', 25, 170), ('family', 'குடும்பம்', 25, 170), ('tip', 'இன்று செய்யுங்கள்', 8, 90))
+BAD = 'மரண சாவு இறப்ப விபத்து நோய் புற்று அறுவை விவாகரத்து கருச்சிதை தற்கொலை சாபம் பரிகார ரத்தின லாட்டரி சூதாட்ட நிச்சயம் கண்டிப்பாக உறுதியாக'.split()
+def stop(w, t): sys.exit(f'NOT BUILT: {w}: {t}')
+def dmy(d): return f'{d.day} {EN[d.month - 1]} {d.year}'
+def clock(t):
+    d = datetime.datetime.fromisoformat(t); return f'{d.hour % 12 or 12}:{d.minute:02d} {"AM" if d.hour < 12 else "PM"}'
+days, seen = [], []
+for f in sorted((ROOT / 'content/astro/palan').glob('*.json')):
+    x = json.loads(f.read_text(encoding='utf8')); w = f.name
+    d = datetime.date.fromisoformat(x['date'])
+    if f.stem != x['date'] or d > TODAY + datetime.timedelta(days=2): stop(w, 'the file name must be its date, at most two days ahead')
+    if len(x['rasis']) != 12: stop(w, 'needs 12 rasis')
+    days.append((d, x))
+    if d < TODAY - datetime.timedelta(days=3): seen = (seen + [(d, y['palan']) for y in x['rasis']])[-180:]; continue
+    facts = json.loads(subprocess.run(['node', str(ROOT / 'tools/astro_facts.js'), x['date']], capture_output=True, text=True, check=True).stdout); x['facts'] = facts
+    for i, (y, q) in enumerate(zip(x['rasis'], facts['rasis'])):
+        for k, _, a, b in PART:
+            t = y[k]
+            if not a <= len(t) <= b: stop(w, f'{q["rasi"]} {k}: {len(t)} letters, must be {a} to {b}')
+            if re.search(r'[<>{}]|https?:|www\.|[A-Za-z]{4,}', t): stop(w, f'{q["rasi"]} {k}: plain Tamil text only')
+            for v in BAD:
+                if v in t: stop(w, f'{q["rasi"]} {k}: do not use "{v}"')
+        eight = 8 in (q['moonHouse'], q.get('moonHouseAfterChange'))
+        if eight != ('சந்திராஷ்டம' in ' '.join(y.values())): stop(w, f'{q["rasi"]}: சந்திராஷ்டமம் {"must" if eight else "must not"} be mentioned')
+        for d2, o in seen:
+            if difflib.SequenceMatcher(None, o, y['palan'], autojunk=False).ratio() > .8: stop(w, f'{q["rasi"]}: too close to a text of {d2}')
+        seen.append((d, y['palan']))
+def moonline(q):
+    n, t = q['moon'].split(' until '); r = D.RASI.index(n); a = datetime.datetime.fromisoformat(t)
+    return f'சந்திரன் {D.RA[r]} ராசியில், ' + (f'{clock(t)} வரை. பிறகு {D.RA[(r + 1) % 12]} ராசியில்.' if str(a.date()) == q['day'] else 'நாள் முழுவதும்.')
+for n, (d, x) in enumerate(days):
+    if 'facts' not in x: # old pages stay as they were published
+        pages.append(f'/rasi-palan/{d}/'); continue
+    q = x['facts']; star, su = q['star'].split(' until ')
+    chips = '<nav class="chips" aria-label="ராசிகள்">' + ''.join(f'<a href="#r{i}">{t}</a>' for i, t in enumerate(D.RASI)) + '</nav>'
+    arts = ''.join(f'<article id="r{i}"{" class=ash" if 8 in (q["rasis"][i]["moonHouse"], q["rasis"][i].get("moonHouseAfterChange")) else ""}><h2>{D.RASI[i]}</h2>' + ''.join(f'<p>{"<b>" + lab + ":</b> " if lab else ""}{html.escape(y[k])}</p>' for k, lab, _, _ in PART) + '</article>' for i, y in enumerate(x['rasis']))
+    old = ''.join(f'<a href="/rasi-palan/{e}/">{dmy(e)}</a>' for e, _ in reversed(days[max(0, n - 6):n]))
+    page(f'/rasi-palan/{d}/', f'ராசி பலன் {dmy(d)}, {q["weekday"]}: 12 ராசிகளுக்கும் | அஸ்ட்ரோ தமிழ்', f'{dmy(d)}, {q["weekday"]} ராசி பலன். மேஷம் முதல் மீனம் வரை 12 ராசிகளுக்கும் வேலை, பணம், குடும்பம், சந்திராஷ்டமம்.', f'<section class="wrap first"><h1>ராசி பலன், {dmy(d)}</h1><p class="lead">{q["weekday"]}, {q["tamil"]}. நட்சத்திரம் {star}. {moonline(q)}</p>{chips}<div class="rasis day">{arts}</div>{"<h2>முந்தைய நாட்கள்</h2><div class=links>" + old + "</div>" if old else ""}<h2>இது எப்படி எழுதப்படுகிறது?</h2><p>அன்றைய சந்திரன், சனி, குரு உள்ளிட்ட கிரகங்களின் இடத்தை முதலில் கணக்கிடுகிறோம். அதை வைத்து AI உதவியோடு தினமும் புதிதாக எழுதப்படும் பொதுவான பலன் இது, தனிப்பட்ட ஜாதகம் அல்ல. உங்களுக்கானதைப் பார்க்க <a href="/">பிறந்த விவரம் கொடுங்கள்</a>.</p></section>',
+     ld={'@context': 'https://schema.org', '@type': 'Article', 'headline': f'ராசி பலன் {dmy(d)}', 'datePublished': str(d), 'inLanguage': 'ta', 'publisher': {'@type': 'Organization', 'name': 'அஸ்ட்ரோ தமிழ்'}})
+    if d > TODAY: pages.pop() # the server shows it when its day begins, the sitemap names it after that
 page('/panchangam/', 'இன்றைய பஞ்சாங்கம்: திதி, நட்சத்திரம், ராகு காலம், எமகண்டம் | அஸ்ட்ரோ தமிழ்', 'உங்கள் ஊருக்கான இன்றைய தமிழ்ப் பஞ்சாங்கம்: திதி, நட்சத்திரம், யோகம், கரணம், ராகு காலம், எமகண்டம், குளிகை.', f'<section class="wrap first"><h1>பஞ்சாங்கம்</h1><div class="bar"><label>ஊர்<select id="pcity">{opt([c[0] for c in cities])}</select></label><div class="dn"><button id="pp" type="button">முந்தைய நாள்</button><button id="pn" type="button">அடுத்த நாள்</button></div></div><div id="pc" aria-live="polite"><noscript>இந்தப் பக்கத்துக்கு JavaScript தேவை.</noscript></div><p class="hint">திருக்கணித முறை, லாஹிரி அயனாம்சம். வாக்கியப் பஞ்சாங்கத்தோடு சில மணி நேரம் வித்தியாசம் வரலாம். கோயில் விழாக்களுக்கு உங்கள் கோயில் பஞ்சாங்கத்தைப் பாருங்கள்.</p></section>', js=True)
 combo = []
 for r in range(12):
