@@ -1,6 +1,7 @@
 // Throw into the turning wheel without hitting another dart.
 {const CX=W/2,CY=230,R=92,L=74;let a,w,D,left,f,n,wh,gem,brk;const spd=()=>w*(1+.55*sin(K.t*wh)*(K.level>3?1:0))*(K.level%5===0?sin(K.t*.9)*1.6:1);
 Mini({id:'darts',levels:1,name:['Dart Wheel','சக்கர அம்பு'],how:['Tap to throw. Put every dart into the wheel, and never hit one that is already there.','தட்டினால் அம்பு பறக்கும். எல்லா அம்புகளையும் சக்கரத்தில் ஏற்றுங்கள், ஏற்கனவே இருப்பதில் படக்கூடாது.'],bg:['#2a4a7a','#141a3a'],
+revive(){f=null;brk=0},
 sub(){return T('Darts ','அம்புகள் ')+left},start(){const v=K.level;n=min(12,5+floor(v*.6));left=n;w=(v%2?1:-1)*min(3.6,1.5+v*.14);wh=.7+v*.05%1;a=0;D=[];const k=min(5,floor(v/3));for(let i=0;i<k;i++)D.push(i/k*TAU);gem=random()*TAU;f=null;brk=0},
 down(){if(!f&&left>0){f={y:540};K.snd('whoosh')}},key(k){if(k==='go'||k==='u')this.down()},
 frame(dt){a+=spd()*dt;if(brk>0){brk-=dt;return}if(!f)return;if(f.b){f.y+=700*dt;f.x+=160*dt;f.r+=9*dt;return}f.y-=1500*dt;if(f.y<=CY+R+L-26){const p=((PI/2-a)%TAU+TAU)%TAU;if(D.some(q=>abs(((q-p)%TAU+TAU+PI)%TAU-PI)<.20)){f.b=1;f.x=CX;f.r=0;K.shake=12;K.snd('hit');return K.over(T('The darts touched. Try the level again.','அம்புகள் மோதின. மறுபடி முயலுங்கள்.'))}if(gem!=null&&abs(((gem-p)%TAU+TAU+PI)%TAU-PI)<.24){gem=null;K.snd('good');K.pop(CX,CY+R,'#ffcf3a',16)}D.push(p);left--;f=null;K.tone(210,.09,.22,'square',0,120);K.shake=4;K.pop(CX,CY+R,'#e8b46a',7);K.hud();if(!left){K.win();brk=9}}},

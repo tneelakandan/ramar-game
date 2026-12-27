@@ -6,7 +6,7 @@ EMAIL = ''            # the contact page and its links appear once this is fille
 RAMA = 'https://game.theinnertamil.com/rama/'
 KRISHNA = 'https://game.theinnertamil.com/krishna/'
 PARASHU = 'https://game.theinnertamil.com/parashurama/'
-NAV = [('/', 'Home'), ('/mini-games/', 'Mini games'), ('/krishna/', 'Krishna'), ('/rama/', 'Rama'), ('/parashurama/', 'Parashurama'), ('/stories/', 'Stories'), ('/about/', 'About')] + ([('/contact/', 'Contact')] if EMAIL else [])
+NAV = [('/', 'Home'), ('https://play.theinnertamil.com/', 'Mini games'), ('/krishna/', 'Krishna'), ('/rama/', 'Rama'), ('/parashurama/', 'Parashurama'), ('/stories/', 'Stories'), ('/about/', 'About')] + ([('/contact/', 'Contact')] if EMAIL else [])
 FOOT = [('/about/', 'About'), ('/privacy/', 'Privacy'), ('/terms/', 'Terms')] + ([('/contact/', 'Contact')] if EMAIL else [])
 pages = []
 
@@ -68,9 +68,8 @@ PSTORY = [('A sage\u2019s son', 'Rama was the youngest son of the sage Jamadagni
  ('Teacher', 'In the Ramayana he meets the younger Rama, son of Dasharatha, and recognises who he is. In the Mahabharata he teaches Bhishma, Drona and Karna. He is one of the seven who never die, and is said to be praying on Mahendra hill.')]
 def lessons(items): return '<div class="lessons two">' + ''.join(f'<article><img src="/img/{f}.jpg" alt="{a}" width="1280" height="720" loading="lazy"><h3>{c}</h3><p>{d}</p></article>' for f, a, c, d in items) + '</div>'
 
-MINI = 'https://game.theinnertamil.com/mini/'
+MINI = 'https://play.theinnertamil.com/'
 MINIS = [('Puzzles', 'Think first. Most have levels that grow harder.', [
-  ('sweets', 'Sweet India: Merge', 'இனிப்பு இணைப்பு', 'Drop sweets and join two alike.'),
   ('blocks', 'Block Garden', 'கட்டத் தோட்டம்', 'Fit the pieces and clear whole rows.'),
   ('arrows', 'Arrow Escape', 'அம்பு விடுதலை', 'Find the arrow that can leave first.'),
   ('pour', 'Colour Pour', 'வண்ண நீர்', 'Pour until each glass holds one colour.'),
@@ -88,17 +87,11 @@ def mini_url(k): return 'https://sweets.theinnertamil.com/' if k == 'sweets' els
 def minis(items): return '<div class="minis">' + ''.join(f'<a href="{mini_url(k)}"><img src="/img/mini/{k}.jpg" alt="" width="480" height="480" loading="lazy"><b>{n}</b><span lang="ta">{t}</span><small>{d}</small></a>' for k, n, t, d in items) + '</div>'
 ALLM = [m for _, _, g in MINIS for m in g]
 
-page('/mini-games/', 'Mini games: 13 free games to play in your browser',
- 'Thirteen free mini games: Indian sweets, blocks, colour pouring, arrows, matching tiles, bubbles, snake and more. With nothing to install.',
- '<section class="wrap first"><h1>Mini games</h1><p class="lead">Thirteen short games for a few free minutes. Tap a picture to play. Each one is free and needs no download. Sweet India is in English and shows ads; the others have a தமிழ் button.</p>' + ''.join(f'<h2 class="sub">{h}</h2><p class="lead">{d}</p>{minis(g)}' for h, d, g in MINIS) + f'''</section>
-<section class="teal"><div class="wrap"><h2>Our big 3D games</h2><div class="lessons">{''.join(f'<article><a href="{u}"><img src="/img/{i}.jpg" alt="" width="1280" height="720" loading="lazy"></a><h3><a href="{u}">{n}</a></h3><p>{d}</p></article>' for u, i, n, d in [(KRISHNA, 'krishna-3', 'Krishna: Gokula to Mathura', 'Four chapters from Krishna’s life.'), (RAMA, 'rama-3', 'Rama: Path of Dharma', 'Three chapters, bow in hand.'), (PARASHU, 'parashurama-2', 'Parashurama: The Axe of Shiva', 'A side-view journey with a returning axe.')])}</div></div></section>''',
- '/img/mini/blocks.jpg', {'@context': 'https://schema.org', '@type': 'ItemList', 'name': 'Mini games', 'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'name': n, 'url': mini_url(k)} for i, (k, n, _, _) in enumerate(ALLM)]})
-
 page('/', 'Inner Tamil Games: free 3D games of Krishna, Rama and Parashurama',
  'Free 3D games of Krishna, Rama and Parashurama. Lift Govardhana hill, face Ravana, raise a coast from the sea. In English and Tamil, right in your browser.',
 f'''<section class="hero"><img src="/img/hero-parashurama.jpg" alt="" width="1600" height="900" fetchpriority="high"><div><h1>Parashurama: The Axe of Shiva</h1><p>Our newest game. Climb Kailasa, throw an axe that always comes back, face the king with a thousand arms and raise a coast from the sea.</p><p class="go"><a class="btn" href="{PARASHU}">Play Parashurama</a><a class="btn line" href="/parashurama/">How to play</a></p></div></section>
 <section class="hero"><img src="/img/hero-krishna.jpg" alt="" width="1600" height="900" loading="lazy"><div><h2>Krishna: Gokula to Mathura</h2><p>Share butter with your friends, dance on the serpent Kaliya, lift Govardhana hill and face Kamsa. A free 3D game in English and Tamil.</p><p class="go"><a class="btn" href="{KRISHNA}">Play Krishna</a><a class="btn line" href="/krishna/">How to play</a></p></div></section>
-<section class="wrap"><h2>Mini games</h2><p class="lead">Short games for a few free minutes.</p>{minis([ALLM[i] for i in (0, 1, 2, 7, 9, 8)])}<p class="go" style="margin-top:28px"><a class="btn" href="/mini-games/">See all 13 mini games</a></p></section>
+<section class="wrap"><h2>Mini games</h2><p class="lead">Short games for a few free minutes.</p>{minis([ALLM[i] for i in (0, 1, 6, 8, 3, 7)])}<p class="go" style="margin-top:28px"><a class="btn" href="{MINI}">See all the mini games</a></p></section>
 <section class="wrap"><h2>Four chapters from Krishna\u2019s life</h2>{lessons(KR4)}</section>
 <section class="hero"><img src="/img/hero-rama.jpg" alt="" width="1600" height="900" loading="lazy"><div><h2>Rama: Path of Dharma</h2><p>Guard the sacred fire, cross the forest and face ten-headed Ravana, bow in hand. Three chapters from the Ramayana.</p><p class="go"><a class="btn" href="{RAMA}">Play Rama</a><a class="btn line" href="/rama/">How to play</a></p></div></section>
 <section class="teal"><div class="wrap split"><h2>The stories behind the games</h2><div><p>The games follow stories that families in India have told for many centuries. You can read each one here in a few minutes.</p><p class="go"><a class="btn" href="/krishna-story/">Krishna</a><a class="btn" href="/ramayana/">The Ramayana</a><a class="btn" href="/parashurama-story/">Parashurama</a></p></div></div></section>
@@ -187,19 +180,19 @@ f'''<section class="hero small"><img src="/img/rama-2.jpg" style="object-positio
 page('/about/', 'About Inner Tamil Games', 'Inner Tamil Games turns the stories of the Indian epics into free games you can play in the browser.',
 f'''<article class="wrap text first"><h1>About Inner Tamil Games</h1>
 <p>Inner Tamil shares spiritual stories. Here those stories become games, so that children and grown-ups can walk through an epic instead of only hearing about it.</p>
-<h2>What we care about</h2><ul><li><b>Respect for the story.</b> The games follow the old tellings, and we say so where something was made up for play.</li><li><b>Tamil and English.</b> All our games except Sweet India can be played in both languages.</li><li><b>Open and play.</b> No download and no account.</li></ul>
-<h2>The games</h2><p><a href="/krishna/">Krishna: Gokula to Mathura</a> tells four chapters of Krishna\u2019s life. <a href="/rama/">Rama: Path of Dharma</a> tells three chapters of the Ramayana as a 3D archery adventure. <a href="/parashurama/">Parashurama: The Axe of Shiva</a> is a side-view journey in three chapters. There are also thirteen <a href="/mini-games/">mini games</a> for a short break.</p>{'<h2>Say hello</h2><p>Found a problem or have an idea? <a href="/contact/">Write to us</a>.</p>' if EMAIL else ''}</article>''')
+<h2>What we care about</h2><ul><li><b>Respect for the story.</b> The games follow the old tellings, and we say so where something was made up for play.</li><li><b>Tamil and English.</b> The story games can all be played in both languages.</li><li><b>Open and play.</b> No download and no account.</li></ul>
+<h2>The games</h2><p><a href="/krishna/">Krishna: Gokula to Mathura</a> tells four chapters of Krishna\u2019s life. <a href="/rama/">Rama: Path of Dharma</a> tells three chapters of the Ramayana as a 3D archery adventure. <a href="/parashurama/">Parashurama: The Axe of Shiva</a> is a side-view journey in three chapters. For a short break there are also <a href="{MINI}">mini games</a> on their own address.</p>{'<h2>Say hello</h2><p>Found a problem or have an idea? <a href="/contact/">Write to us</a>.</p>' if EMAIL else ''}</article>''')
 
 if EMAIL:
     page('/contact/', 'Contact Inner Tamil Games', 'How to reach Inner Tamil Games about a problem, an idea or business.',
 f'''<article class="wrap text first"><h1>Contact</h1><p>Write to <a href="mailto:{EMAIL}">{EMAIL}</a>.</p><h2>Reporting a problem</h2><p>Please tell us which game it is, what happened, and which phone or browser you use. A screenshot helps.</p></article>''')
 
 page('/privacy/', 'Privacy: Inner Tamil Games', 'What theinnertamil.com and its games store and share.',
-f'''<article class="wrap text first"><h1>Privacy</h1><p>Last updated: 27 December 2026. This page covers theinnertamil.com and the games Krishna: Gokula to Mathura, Rama: Path of Dharma and Parashurama: The Axe of Shiva and the mini games on game.theinnertamil.com.</p>
+f'''<article class="wrap text first"><h1>Privacy</h1><p>Last updated: 27 December 2026. This page covers theinnertamil.com and the games Krishna: Gokula to Mathura, Rama: Path of Dharma and Parashurama: The Axe of Shiva on game.theinnertamil.com.</p>
 <h2>What you give us</h2><p>Nothing. There are no accounts, and we do not ask for your name, email or phone number.</p>
 <h2>What stays on your device</h2><p>The games save finished chapters, levels, best scores, stars and language in your own browser. Clearing your browser data removes them.</p>
 <h2>Who receives technical data</h2><p>The site runs on Cloudflare, and its lettering comes from Google Fonts. Like any web host, they receive your IP address and browser type when a page loads.</p>
-<h2>Ads</h2><p>There are no ads on these pages or in the games named above at the moment. One game we link to, Sweet India: Merge on sweets.theinnertamil.com, does show ads from Playgama and has <a href="https://sweets.theinnertamil.com/privacy.html">its own privacy page</a>.</p>
+<h2>Ads</h2><p>There are no ads on these pages or in the games named above at the moment. We also link to our mini games on play.theinnertamil.com. Those do show ads, and they have <a href="{MINI}privacy.html">their own privacy page</a>.</p>
 <h2>Changes</h2><p>If this changes, for example when ads are added, we will update this page first.</p></article>''')
 
 page('/terms/', 'Terms of use: Inner Tamil Games', 'The terms for playing the games on theinnertamil.com.',

@@ -1,6 +1,7 @@
 // Tap to lift the kite between the palm trees.
 {let y,vy,P,d,go,cl_,trail;const sp=()=>150+min(110,K.score*3),gap=()=>max(148,196-K.score*1.6);
 Mini({id:'kite',name:['Kite Flight','பட்டம்'],how:['Tap to rise, let go to sink. Fly the kite through the gaps and pick up the stars.','தட்டினால் பட்டம் உயரும், விட்டால் இறங்கும். இடைவெளிகளில் பறந்து நட்சத்திரங்களைச் சேருங்கள்.'],bg:['#5ab4e8','#e8d8a8'],
+revive(){y=260;vy=0;P=[];go=0},
 start(){y=260;vy=0;P=[];d=0;go=0;trail=[];cl_=Array.from({length:5},(_,i)=>({x:i*100,y:50+random()*220,s:.6+random()*.8}))},
 down(){go=1;vy=-330;K.snd('whoosh')},key(k){if(k==='go'||k==='u')this.down()},
 frame(dt){for(const c of cl_){c.x-=dt*18*c.s;if(c.x<-80){c.x=W+60;c.y=40+random()*240}}trail.unshift(y);if(trail.length>26)trail.pop();if(!go){y=260+sin(K.t*3)*10;return}vy+=980*dt;y+=vy*dt;d+=sp()*dt;if(!P.length||P[P.length-1].x<W-210)P.push({x:W+50,g:150+random()*(H-150-300)+20,h:gap(),st:random()<.75});for(const p of P){p.x-=sp()*dt;if(!p.ok&&p.x<92){p.ok=1;K.add(1);K.snd('tap')}if(p.st&&abs(p.x-110)<26&&abs(p.g-y)<36){p.st=0;K.add(2);K.say('+2',130,y-30,'#ffe38a');K.snd('good');K.pop(p.x,p.g,'#ffcf3a',10)}if(abs(p.x-110)<44&&(y-15<p.g-p.h/2||y+15>p.g+p.h/2)){K.shake=12;K.pop(110,y,'#ff5a4a',24);return K.over()}}P=P.filter(p=>p.x>-70);if(y>H-46){K.shake=10;return K.over()}if(y<14){y=14;vy=0}},

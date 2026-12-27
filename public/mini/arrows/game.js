@@ -6,6 +6,7 @@ const at=(o,s)=>{ // the point s cells behind the head along the body, or ahead 
   if(s<=0)return[o.c[0][0]-s*D[o.d][0],o.c[0][1]-s*D[o.d][1]];const k=min(floor(s),o.c.length-1),u=s-k,p=o.c[k],q=o.c[min(k+1,o.c.length-1)];return[mix(p[0],q[0],u),mix(p[1],q[1],u)]};
 Mini({id:'arrows',levels:1,name:['Arrow Escape','அம்பு விடுதலை'],how:['Tap an arrow to send it out. If another one is in its way you lose a heart, so look for the free one first.','அம்பைத் தொட்டால் அது வெளியேறும். வழியில் வேறு அம்பு இருந்தால் ஓர் இதயம் போகும். முதலில் வழி திறந்திருப்பதைக் கண்டுபிடியுங்கள்.'],bg:['#23465e','#101c34'],
 sub(){return'♥'.repeat(max(0,hearts||0))+'♡'.repeat(3-max(0,hearts||0))},
+revive(){hearts=2;for(const o of A)o.b=0},
 start(){n=min(12,5+floor(K.level/2));C=368/n;X=16;Y=110;hearts=3;build()},
 down(x,y){const i=floor((x-X)/C),j=floor((y-Y)/C),o=inn(i,j)&&occ.get(key(i,j));if(!o||o.go||o.b>0)return;let a=o.c[0][0]+D[o.d][0],b=o.c[0][1]+D[o.d][1],k=0,hit=null;while(inn(a,b)){const q=occ.get(key(a,b));if(q){hit=q;break}a+=D[o.d][0];b+=D[o.d][1];k++}if(hit){o.b=1;o.bk=k+.35;hearts--;K.shake=7;K.snd('hit');K.hud();if(hearts<=0)K.over(T('No hearts left. The same level is waiting for you.','இதயங்கள் தீர்ந்தன. அதே நிலையை மறுபடி முயலுங்கள்.'))}else{o.go=1;for(const[p,q]of o.c)occ.delete(key(p,q));K.snd('whoosh')}},
 frame(dt){for(const o of A){if(o.go)o.t+=dt*(6+o.t*4);if(o.b>0)o.b=max(0,o.b-dt*3)}const m=A.length;A=A.filter(o=>!(o.go&&o.t>n+o.c.length+2));if(!A.length&&m)K.win()},

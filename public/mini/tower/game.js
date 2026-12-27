@@ -1,6 +1,7 @@
 // Drop each storey on the one below; whatever hangs over is cut off.
 {const HH=34,COL=['#e8604a','#f0a03a','#e8c84a','#4ab88a','#3a9ad0','#8a6ad0','#d8609a'];let S,m,cam,cut,perf;
 Mini({id:'tower',name:['Temple Tower','கோபுரம்'],how:['Tap to drop the moving storey. Line it up with the one below, because the part that hangs over is cut off.','நகரும் அடுக்கைத் தட்டி இறக்குங்கள். கீழ் அடுக்கோடு சரியாகப் பொருத்துங்கள், வெளியே நிற்கும் பகுதி வெட்டப்படும்.'],bg:['#f0905a','#5a2a6a'],
+revive(){const t=S[S.length-1];t.w=max(t.w,110);t.x=cl(t.x,80,W-80);perf=0;this.next()},
 start(){S=[{x:W/2,w:210}];cam=0;cut=[];perf=0;this.next()},next(){const t=S[S.length-1];m={w:t.w,x:S.length%2?-t.w/2:W+t.w/2,d:S.length%2?1:-1,v:150+min(230,S.length*7)}},
 down(){const t=S[S.length-1],o=m.x-t.x,y=H-90-S.length*HH+cam;if(abs(o)>=t.w){K.shake=12;cut.push({x:m.x,y,w:m.w,vy:0,vx:0,c:COL[S.length%7]});m=null;return K.over()}if(abs(o)<6){perf++;S.push({x:t.x,w:min(210,t.w+(perf>2?9:0))});K.add(2);K.say(T('Perfect','அருமை'),W/2,y-30,'#ffe38a');K.snd('good',min(14,perf*2));K.pop(t.x-t.w/2,y+16,'#ffe38a',6);K.pop(t.x+t.w/2,y+16,'#ffe38a',6)}else{perf=0;const w=t.w-abs(o),x=t.x+o/2;S.push({x,w});cut.push({x:o>0?x+w/2+o/2:x-w/2+o/2,y,w:abs(o),vy:0,vx:Math.sign(o)*70,c:COL[(S.length-1)%7]});K.add(1);K.snd('hit')}this.next()},key(k){if(k==='go'||k==='d')this.down()},
 frame(dt){if(m){m.x+=m.d*m.v*dt;if(m.x>W-m.w/2+70)m.d=-1;if(m.x<m.w/2-70)m.d=1}cam+=(max(0,(S.length-8)*HH)-cam)*min(1,dt*5);for(const c of cut){c.vy+=1100*dt;c.y+=c.vy*dt;c.x+=c.vx*dt}cut=cut.filter(c=>c.y<H+60)},

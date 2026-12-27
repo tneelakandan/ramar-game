@@ -8,6 +8,7 @@ const mk=()=>({s:pick(S),c:pick(COL)}),deal=()=>{ // pick three pieces that can 
 const slot=i=>[W/2+(i-1)*124,520];
 const target=()=>{const w=drag.p.s[0].length,h=drag.p.s.length;return[round((drag.x-w*C/2-X)/C),round((drag.y-78-h*C/2-Y)/C)]};
 Mini({id:'blocks',name:['Block Garden','கட்டத் தோட்டம்'],how:['Drag the pieces onto the board. Fill a whole row or column to clear it.','துண்டுகளை இழுத்துப் பலகையில் வையுங்கள். ஒரு வரிசை முழுதும் நிறைந்தால் அது மறையும்.'],bg:['#1d5a6a','#0d2c40'],
+revive(){for(let y=2;y<6;y++)for(let x=0;x<N;x++){if(b[y][x])K.pop(X+x*C+C/2,Y+y*C+C/2,b[y][x],2);b[y][x]=0}drag=null;combo=0;deal()},
 start(){b=Array.from({length:N},()=>Array(N).fill(0));drag=null;flash=[];combo=0;deal()},
 down(x,y){const i=y>430?cl(floor((x-14)/124),0,2):-1;if(i>=0&&tray[i]){drag={i,p:tray[i],x,y};K.snd('tap')}},move(x,y){if(drag){drag.x=x;drag.y=y}},
 up(){if(!drag)return;const[x,y]=target(),p=drag.p;if(fits(p,x,y)){const cs=cells(p);for(const[i,j]of cs)b[y+j][x+i]=p.c;tray[drag.i]=null;K.add(cs.length);K.snd('move');const R=[],Q=[];for(let k=0;k<N;k++){if(b[k].every(v=>v))R.push(k);if(b.every(r=>r[k]))Q.push(k)}const n=R.length+Q.length;
