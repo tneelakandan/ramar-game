@@ -140,7 +140,7 @@ function stepBolts(dt){for(let i=bolts.length;i--;){const b=bolts[i];b.u+=dt/1.3
 function stepHill(dt){const r=run;r.rise=damp(r.rise||0,r.lift?1:0,r.lift===1?1.3:3,dt);const y=W.h(...HILL),fin=pl.W[8]&&r.lift?pl.y+2.02*pl.s:0,Y=mix(y-1.1,(fin||y)+.16+.05*sin(G.t*1.7),r.rise),q=qm(qZ((r.tilt||0)*-.62),qX(.02*sin(G.t*.8)*r.rise));G.rigid.push([HILLM,qmat(q,[HILL[0]+(r.lift?.02:0),Y,HILL[1]],1)]);
   if(r.rise>.3){const x=HILL[0],z=HILL[1];G.lights.push([[x-2.5,pl.y+2.0,z-3.6],13,[1.9,1.4,.8]],[[x+3.4,pl.y+2.0,z-3.4],13,[1.5,1.2,.8]],[[x,pl.y+1.2,z-2.2],7,[2.4,1.7,.8]])}
   // rain falls everywhere except under the hill
-  if(!r.calmSky){const f=(G.t*19)%14;if(r.rise>.5){for(const k of[0,14])G.rigid.push([RAINB,qmat(qY(0),[HILL[0],y-f+k,HILL[1]],1)])}else{for(const k of[0,14])G.rigid.push([RAINA,qmat(qY(floor(G.t*3)*.4),[pl.x,pl.y-f+k,pl.z+6],1)])}}
+  if(!r.calmSky){const f=(G.t*19)%14;if(r.rise>.5){for(const k of[0,14])G.rigid.push([RAINB,qmat(qY(0),[HILL[0],y-f+k,HILL[1]],1)])}else{for(const k of[0,14])G.rigid.push([RAINA,qmat(qY(floor(G.t*3)*.4),[pl.x+sin(cy)*6,pl.y-f+k,pl.z+cos(cy)*6],1)])}}
   r.fl=max(0,(r.fl||0)-dt*2.6);r.nf=(r.nf??3)-dt;if(r.nf<0&&!r.calmSky){r.nf=R(7,3);r.fl=max(r.fl,.7);if(R()<.7)later(R(1.2,.3),()=>sfx('thunder'))}const T=THEME.hill,k=r.fl*r.fl;W.T={...T,amb:T.amb*(1+k*2.2),hor:mul(T.hor,1+k*2),zen:mul(T.zen,1+k*3),...(r.calmSky?(r.cs=min(1,(r.cs||0)+dt*.35),{sunC:lerp3(T.sunC,[4.2,3.6,2.5],r.cs),zen:lerp3(T.zen,[.14,.38,.78],r.cs),hor:lerp3(T.hor,[.72,.74,.68],r.cs),cl:mix(T.cl,.4,r.cs),cc:lerp3(T.cc,[.95,.92,.88],r.cs),fog:mix(T.fog,.008,r.cs)}):{})}}
 function stepFolk(c,dt){const a=c.a;let mv=0;if(c.to){const dx=c.to[0]-c.x,dz=c.to[1]-c.z,d=hypot(dx,dz);if(d>.6){mv=(c.run||3)*min(1,d/1.2);turn(c,atan2(dx,dz),7,dt);walk(c,sin(c.yaw),cos(c.yaw),mv,dt)}else if(c.face!=null)turn(c,c.face,4,dt)}else if(c.watch)turn(c,atan2(pl.x-c.x,pl.z-c.z),3,dt);
   c.joy=max(0,(c.joy||0)-dt);a.cast=damp(a.cast,c.joy>0||c.wave?.9+.1*sin(G.t*8):0,8,dt);gait(c,mv,5,dt);if(!c.nopush)push(c,.35);c.y=W.h(c.x,c.z)+(c.joy>0?abs(sin(G.t*7+c.id))*.22:0);pose(c,dt)}
@@ -179,7 +179,7 @@ function rules3(dt){const r=run;r.t+=dt;const live=foes.filter(f=>!f.dead&&!f.se
 
 // ---------- chapters ----------
 function begin(i){lv=i;ch=CH[i];if(!W||W.k!==ch.k)makeWorld(ch.k,QL);W.T=THEME[ch.k];foes=[];folk=[];cows=[];pots=[];bolts=[];timers=[];PT.length=0;slow=1;score=0;G.fo=null;obj('');G.hurt=0;G.sat=1;W.cols=W.cols.filter(c=>c[2]!==10.4);
-  run={ads:0,t:0,flash:null,lives:3,calm:0,gap:2,combo:0,wave:0,wait:0,bow:0,lift:0,tilt:0};const st=[[0,-29,0],[0,0,0],[0,-16,0],[0,-7,0]][i];pl=actor('krishna',st[0],st[1],{thread:0,s:KS[i][0],hs:KS[i][1],hp:100,vx:0,vz:0,inv:0,rest:9,ch:i===0?60:0,at:-1,cb:0,cbT:0,hd:2,yaw:st[2]});cy=0;cloths=[new Cloth(1,[.165,.335,-.085],9,.80*pl.s,.072*pl.s,'#a3221a')];
+  run={ads:0,t:0,flash:null,lives:3,calm:0,gap:2,combo:0,wave:0,wait:0,bow:0,lift:0,tilt:0};const st=[[0,-29,0],[0,0,0],[0,-16,0],[0,-7,0]][i];pl=actor('krishna',st[0],st[1],{thread:0,s:KS[i][0],hs:KS[i][1],hp:100,vx:0,vz:0,inv:0,rest:9,ch:i===0?60:0,at:-1,cb:0,cbT:0,hd:2,yaw:st[2]});cy=0;cp=[.76,.7,.74,.66][i];cloths=[new Cloth(1,[.165,.335,-.085],9,.80*pl.s,.072*pl.s,'#a3221a')];
   if(i===0){const doors=HUTS.map(([x,z,ry,s])=>[x+sin(ry+.45)*3.6*s,z+cos(ry+.45)*3.6*s]);[0,1,2,3,4,5,6].forEach(k=>{const[x,z]=doors[k];pots.push({x,z,y:W.h(x,z),r:k,got:0})});pots.push({x:3.2,z:-4.9,y:W.h(3.2,-4.9),r:9,got:0});
     WAY.forEach((w,k)=>foes.push(actor(['gopi','gopi2','gopi3','gopi'][k],w[0][0],w[0][1],{way:w,wi:1,st:'go',see:0,wait:R(2),s:.96})));for(const[x,z,k]of[[-2.9,-34.6,.62],[2.8,-34.8,.66],[-1.5,-33.6,.58]])folk.push(actor('gopa',x,z,{s:k,hs:1.22,watch:1}));folk.push(actor('bala',1.7,-33.4,{s:.70,hs:1.2,watch:1}));for(const[x,z]of[[-27,-24],[-24,-27],[26,-22],[24,16],[-22,26]])cows.push(cow(x,z,{free:1}));cows.push(calfAt(-22,-23,{free:1}))}
   if(i===1){HD.forEach(h=>h.dip=0);const q=topOf(2);[pl.x,pl.y,pl.z]=q;pl.yaw=0}
@@ -187,7 +187,7 @@ function begin(i){lv=i;ch=CH[i];if(!W||W.k!==ch.k)makeWorld(ch.k,QL);W.T=THEME[c
   if(i===3){run.bala=actor('bala',-3.4,-7.4,{s:1.02,cd:1,at:-1});run.boss=foe('kamsa',0,21.4,{seat:1})}
   G.chars=[];for(const c of[...foes,...folk,run.bala,pl])c&&pose(c,.016);for(let k=0;k<40;k++)cloths[0].step(pl,.02,.3);W.lod=0;$('bal').hidden=true;btns();hud()}
 // which buttons this moment of the game needs
-function btns(){const m=lv===0||run.lift?'flute':lv===3?'punch':'',b=$('bw');b.hidden=!m;b.className='rb '+m;b.setAttribute('aria-label',m==='flute'?tr('Play the flute','குழல் ஊது'):tr('Strike','அடி'));$('ju').hidden=lv===1||run.lift;$('ju').className='rb '+(lv===3?'dodge':'jump');$('ju').setAttribute('aria-label',lv===3?tr('Dodge','விலகு'):tr('Jump','குதி'));$('as').hidden=lv!==3;$('stk').hidden=lv===1}
+function btns(){const m=lv===0||run.lift?'flute':lv===3?'punch':'',b=$('bw');b.hidden=!m;b.className='rb '+m;b.setAttribute('aria-label',m==='flute'?tr('Play the flute','குழல் ஊது'):tr('Strike','அடி'));$('ju').hidden=lv===1||run.lift;$('ju').className='rb '+(lv===3?'dodge':'jump');$('ju').setAttribute('aria-label',lv===3?tr('Dodge','விலகு'):tr('Jump','குதி'));$('as').hidden=lv!==3;$('stk').hidden=lv===1;$('lkh').hidden=lv===1||!!run.lift}
 const RULES=[rules0,rules1,rules2,rules3];
 function win(s){if(run.over)return;run.over=1;later(s,()=>{if(pl.dead)return;state='won';release();sfx('win');const n=pl.hp>65?3:pl.hp>30?2:1;sv.star[lv]=max(sv.star[lv],n);save();$('rt').textContent=ch.t;$('rs').innerHTML=STAR(n);$('rm').textContent=ch.end;$('rp').textContent=tr('Score ','புள்ளிகள் ')+(score+floor(pl.hp)*5);$('nx').hidden=false;$('rv').hidden=$('an').hidden=true;$('nx').textContent=lv<NC-1?tr('Next chapter','அடுத்த அத்தியாயம்'):tr('The ending','நிறைவு');later(1.2,()=>show('res'))})}
 function lose(m){if(run.over)return;run.over=1;later(1.6,()=>{state='lost';release();$('rt').textContent=tr('Try once more','மீண்டும் முயலலாம்');$('rs').innerHTML='';$('rm').textContent=m;$('rp').textContent='';$('nx').hidden=true;$('an').hidden=true;$('rv').hidden=!adsOn()||run.ads>=AD.perRun;$('rv').disabled=false;show('res')})}
@@ -203,8 +203,10 @@ function camera(dt){const wide=innerWidth/innerHeight,P=wide<1,s=pl.s,u=G.t;
   else if(lv===1){const d=P?21:cl(16.5/wide,9.2,15),a=.10*sin(u*.2)+(state==='intro'?.5*sin(run.t*.12+.4):0);if(state==='intro')run.t+=dt;const tg=[0,P?1.9:2.15,-.4];aim3(add(tg,[sin(a)*d,state==='intro'?1.2:2.5,cos(a)*d]),tg,P?1.0:.74)}
   else if(run.lift){const k=ss(0,1,run.rise||0),d=mix(7,P?9:7.6,k),y=W.h(...HILL),a=.10*sin(u*.25);if(state==='won')run.t+=dt;aim3([HILL[0]+sin(a)*d,y+mix(1.2,.95,k),HILL[1]-cos(a)*d],[HILL[0],y+mix(1.6,P?1.8:1.55,k),HILL[1]],P?.95:.80)}
   else if(state==='intro'){run.t+=dt;const a=run.t*.07+[2.6,0,2.9,2.7][lv],c=[[0,W.h(0,-8)+1.4,-8],0,[pl.x,pl.y+1,pl.z],[0,1.5,3]][lv],d=[17,0,8,16][lv];aim3(add(c,[sin(a)*d,[5,0,2.2,5.5][lv],cos(a)*d]),c,.95);G.cam[1]=max(G.cam[1],W.h(G.cam[0],G.cam[2])+1.1)}
-  else{const near=state==='play'||state==='pause'?1:.62,back=[7.2,0,7.8,6.9][lv]*(P?1.25:1)*near,up=[6.9,0,7.0,5.3][lv]*(P?1.35:1)*near;let tx=pl.x,tz=pl.z;if(lv===3&&near===1){let b=null,m=12;for(const f of foes)if(!f.dead&&!f.seat){const d=D2(f,pl);if(d<m){m=d;b=f}}if(b){tx=mix(tx,b.x,.36);tz=mix(tz,b.z,.30)}}
-    const F=G.fo&&hypot(G.fo[0]-tx,G.fo[2]-tz)<14?G.fo:[tx,pl.y,tz];G.fo=F;F[0]=damp(F[0],tx,5,dt);F[1]=damp(F[1],W.h(pl.x,pl.z),4,dt);F[2]=damp(F[2],tz,5,dt);const c=[F[0],F[1]+up,F[2]-back];c[1]=max(c[1],W.h(c[0],c[2])+1.5);aim3(c,[F[0],F[1]+.7,F[2]+(P?.6:1.5)*near],P?.86:.78)}
+  else{const near=state==='play'||state==='pause'?1:.62,D=[10,0,10.5,8.7][lv]*(P?1.3:1)*near;let tx=pl.x,tz=pl.z;if(lv===3&&near===1){let b=null,m=12;for(const f of foes)if(!f.dead&&!f.seat){const d=D2(f,pl);if(d<m){m=d;b=f}}if(b){tx=mix(tx,b.x,.36);tz=mix(tz,b.z,.30)}}
+    const F=G.fo&&hypot(G.fo[0]-tx,G.fo[2]-tz)<14?G.fo:[tx,pl.y,tz];G.fo=F;F[0]=damp(F[0],tx,5,dt);F[1]=damp(F[1],W.h(pl.x,pl.z),4,dt);F[2]=damp(F[2],tz,5,dt);const e=cp,sx=sin(cy),cz=cos(cy),c=[F[0]-sx*cos(e)*D,F[1]+sin(e)*D,F[2]-cz*cos(e)*D],ah=(P?.6:1.5)*near;let lo=W.h(c[0],c[2])+1.5;
+    // rise smoothly over roofs and the walls of the ring instead of going through them
+    for(const[X,Z,q]of W.cols)if(q>2)lo=max(lo,W.h(X,Z)+6.4-3*ss(q*1.35,q*1.35+3,hypot(c[0]-X,c[2]-Z))*2);if(lv===3)lo=max(lo,6.7*ss(20,23.5,hypot(c[0],c[2])));c[1]=max(c[1],lo);aim3(c,[F[0]+sx*ah,F[1]+.7,F[2]+cz*ah],P?.86:.78)}
   G.fc=lv===1?[0,1,0]:run.lift?[HILL[0],pl.y,HILL[1]-2]:[pl.x,pl.y,pl.z];G.hero=state==='intro'||lv===1||run.lift?null:[pl.x,pl.y+.9*s,pl.z]}
 function step(rdt){const dt=rdt*slow;G.t+=dt;G.rigid=[];G.trails=[];G.lights=[];G.bill=[];G.shake=max(0,G.shake-rdt*3.2);
   for(const q of timers)q[0]-=rdt;const due=timers.filter(q=>q[0]<=0);timers=timers.filter(q=>q[0]>0);due.forEach(q=>q[1]());
@@ -230,7 +232,7 @@ function ui(){let p=null;if(state==='play'&&!run.over){if(lv===0){const c=pots.f
   guide.p=p;
   const b=lv===1&&state==='play'&&!run.over&&run.beat,e=$('bt');e.hidden=!b;if(b){const q=add(topOf(b.i),[0,-.12,.55]),v=pj(q),r=cl(min(innerHeight*.095,innerWidth*.09),30,62);e.style.transform=`translate(${v.X}px,${v.Y}px)`;e.style.setProperty('--r',r+'px');$('bto').style.transform=`scale(${max(.55,1+(1-b.u)*2.3)})`;e.classList.toggle('now',b.u>.70)}tips()}
 let tipT='';const FINE=matchMedia('(hover:hover) and (pointer:fine)').matches;
-function tips(){let s='';if(state==='play'&&!run.over){if(lv===0&&!sv.star[0]){if(G.t-run.t0<7)s=FINE?tr('W A S D to walk. Follow the butterflies and keep out of the dotted fans.','W A S D நடக்க. பட்டாம்பூச்சிகளைப் பின்தொடருங்கள், புள்ளி வட்டத்துக்குள் போகாதீர்கள்.'):tr('Slide anywhere to walk. Follow the butterflies and keep out of the dotted fans.','எங்கே இழுத்தாலும் கண்ணன் நடப்பான். பட்டாம்பூச்சிகளைப் பின்தொடருங்கள், புள்ளி வட்டத்துக்குள் போகாதீர்கள்.');else if(pl.ch>=100&&!run.fluted)s=tr('The flute is ready','குழல் தயார்')}
+function tips(){let s='';if(state==='play'&&!run.over){if(lv===0&&!sv.star[0]){if(G.t-run.t0<7)s=FINE?tr('W A S D to walk, drag the mouse to look around. Follow the butterflies and keep out of the dotted fans.','W A S D நடக்க, மவுஸை இழுத்தால் சுற்றிப் பார்க்கலாம். பட்டாம்பூச்சிகளைப் பின்தொடருங்கள், புள்ளி வட்டத்துக்குள் போகாதீர்கள்.'):tr('Left thumb walks, right thumb looks around. Follow the butterflies and keep out of the dotted fans.','இடது பக்கம் நடை, வலது பக்கம் சுற்றிப் பார்க்க. பட்டாம்பூச்சிகளைப் பின்தொடருங்கள், புள்ளி வட்டத்துக்குள் போகாதீர்கள்.');else if(pl.ch>=100&&!run.fluted)s=tr('The flute is ready','குழல் தயார்')}
     else if(lv===1&&run.calm<9)s=FINE?tr('Click the hood when the ring meets the circle, or press Space','வளையம் வட்டத்தைத் தொடும்போது சொடுக்குங்கள், அல்லது Space'):tr('Tap the hood when the ring meets the circle','வளையம் வட்டத்தைத் தொடும்போது தட்டுங்கள்');
     else if(lv===2&&run.lift===2&&run.hold<8)s=FINE?tr('Press A and D to keep the light in the middle','ஒளியை நடுவில் வைக்க A, D அழுத்துங்கள்'):tr('Slide left or right to keep the light in the middle','ஒளியை நடுவில் வைக்க இடது வலதாக இழுங்கள்');
     else if(lv===3&&run.wave===1&&!sv.star[3])s=foes.some(f=>f.at>=0&&f.at<.5&&!f.tg&&D2(f,pl)<4)?tr('Dodge now!','இப்போது விலகுங்கள்!'):tr('Tap the fist again and again','முஷ்டி பொத்தானைத் தொடர்ந்து தட்டுங்கள்')}
@@ -243,16 +245,19 @@ function frame(T){requestAnimationFrame(frame);let dt=(T-last)/1e3||0;last=T;if(
 function fit(){const w=innerWidth,h=innerHeight,d=min(devicePixelRatio||1,2);tgtS=min(d,sqrt((matchMedia('(pointer:coarse)').matches?1.0e6:1.7e6)/(w*h)));G.scale=min(G.scale||tgtS,tgtS);$('turn').hidden=!(w<h&&matchMedia('(pointer:coarse)').matches&&!fit.off&&state==='menu')}
 
 // ---------- input ----------
-const stick={id:null,x:0,y:0};
-function release(){inp.x=inp.y=0;inp.jump=0;stick.id=null;$('stk').className='';$('nub').style.transform='';for(const k in keys)keys[k]=0;}
+const stick={id:null,x:0,y:0},lookp={id:null,x:0,y:0,m:0};
+const turnCam=(dx,dy)=>{const k=3.0/min(innerWidth,innerHeight*1.6);cy-=dx*k;cp=cl(cp+dy*k,.56,1.22);run.looked=(run.looked||0)+abs(dx)+abs(dy)};
+const stkHome=()=>{const s=$('stk');s.className='';s.style.left=s.style.top='';$('nub').style.transform=''};
+function release(){inp.x=inp.y=0;inp.jump=0;stick.id=lookp.id=null;stkHome();for(const k in keys)keys[k]=0;}
 const mainBtn=()=>{if(state!=='play')return;if(lv===0||run.lift){if(pl.ch>=100)run.fluted=1;playFlute()}else if(lv===3)strike()};
 const second=()=>{if(state!=='play')return;if(lv===3)dodge();else inp.jump=1};
 cv.addEventListener('pointerdown',e=>{if(state!=='play')return;e.preventDefault();
   if(lv===1){if(!run.beat)return;let b=0,m=1e9;for(let i=0;i<5;i++){const v=pj(add(topOf(i),[0,-.12,.55])),d=hypot(v.X-e.clientX,(v.Y-e.clientY)*.6);if(d<m){m=d;b=i}}tapHood(b);return}
-  if(e.pointerType==='mouse'){if(lv===3){strike();return}}
-  if(stick.id===null){stick.id=e.pointerId;stick.x=e.clientX;stick.y=e.clientY;const s=$('stk');s.className='on';s.style.left=e.clientX+'px';s.style.top=e.clientY+'px';$('nub').style.transform=''}});
-addEventListener('pointermove',e=>{if(state!=='play')return;if(e.pointerId===stick.id){const r=52;let x=e.clientX-stick.x,y=e.clientY-stick.y;const l=hypot(x,y);if(l>r){x*=r/l;y*=r/l}inp.x=x/r;inp.y=-y/r;$('nub').style.transform=`translate(${x}px,${y}px)`}});
-const upp=e=>{if(e.pointerId===stick.id){stick.id=null;inp.x=inp.y=0;$('stk').className=''}};
+  const lk=()=>{lookp.id=e.pointerId;lookp.x=e.clientX;lookp.y=e.clientY;lookp.m=0};
+  if(e.pointerType==='mouse'){if(!run.lift)lk();return}
+  if(run.lift||e.clientX<innerWidth*.5){stick.id=e.pointerId;stick.x=e.clientX;stick.y=e.clientY;inp.x=inp.y=0;const s=$('stk');s.className='on';s.style.left=e.clientX+'px';s.style.top=e.clientY+'px';$('nub').style.transform=''}else lk()});
+addEventListener('pointermove',e=>{if(state!=='play')return;if(e.pointerId===stick.id){const r=52;let x=e.clientX-stick.x,y=e.clientY-stick.y;const l=hypot(x,y);if(l>r){x*=r/l;y*=r/l}inp.x=x/r;inp.y=-y/r;$('nub').style.transform=`translate(${x}px,${y}px)`}else if(e.pointerId===lookp.id){const x=e.clientX-lookp.x,y=e.clientY-lookp.y;lookp.x=e.clientX;lookp.y=e.clientY;lookp.m+=abs(x)+abs(y);turnCam(x,y)}});
+const upp=e=>{if(e.pointerId===stick.id){stick.id=null;inp.x=inp.y=0;stkHome()}else if(e.pointerId===lookp.id){lookp.id=null;if(e.pointerType==='mouse'&&lv===3&&lookp.m<6&&e.type==='pointerup')strike()}};
 addEventListener('pointerup',upp);addEventListener('pointercancel',upp);
 for(const[i,f]of[['bw',mainBtn],['ju',second],['as',()=>{if(state==='play')special()}]])$(i).addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();f()});
 for(const k of['contextmenu','gesturestart','dblclick'])document.addEventListener(k,e=>e.preventDefault());document.addEventListener('touchmove',e=>{if(state==='play')e.preventDefault()},{passive:false});
