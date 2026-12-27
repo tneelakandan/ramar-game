@@ -1,8 +1,10 @@
 """Builds theinnertamil.com into public/site. Run: python3 tools/build_site.py"""
-import json, os, pathlib
-OUT = pathlib.Path(__file__).resolve().parent.parent / 'public' / 'site'
+import json, os, pathlib, re, sys
+sys.path.insert(0, str(pathlib.Path(__file__).parent))
+from articles import A as ARTICLES
+OUT = pathlib.Path(os.environ.get('SITE_OUT') or pathlib.Path(__file__).resolve().parent.parent / 'public' / 'site')
 SITE = 'https://theinnertamil.com'
-EMAIL = ''            # the contact page and its links appear once this is filled in
+EMAIL = os.environ.get('SITE_EMAIL', '')            # the contact page and its links appear once this is filled in
 RAMA = 'https://game.theinnertamil.com/rama/'
 KRISHNA = 'https://game.theinnertamil.com/krishna/'
 PARASHU = 'https://game.theinnertamil.com/parashurama/'
@@ -20,7 +22,7 @@ def page(path, title, desc, body, image='/img/hero-rama.jpg', ld=None, index=Tru
 <link rel="canonical" href="{SITE}{path}"><link rel="icon" href="/icon.svg">
 <meta property="og:site_name" content="Inner Tamil Games"><meta property="og:type" content="website"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{SITE}{path}"><meta property="og:image" content="{SITE}{image}"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Mukta:wght@400;600&display=swap">
-<link rel="stylesheet" href="/style.css?v=6">{f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>' if ld else ''}
+<link rel="stylesheet" href="/style.css?v=7">{f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>' if ld else ''}
 </head><body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><a class="logo" href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3c9 1 14 8 14 18M5 3l14 18" fill="none" stroke="#ffc22e" stroke-width="2.200" stroke-linecap="round"/><path d="M3 20L17 8M17 8h-5M17 8v5" fill="none" stroke="#fff4de" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg>Inner Tamil Games</a><nav aria-label="Main">{links}</nav></header>
@@ -87,6 +89,29 @@ def mini_url(k): return 'https://sweets.theinnertamil.com/' if k == 'sweets' els
 def minis(items): return '<div class="minis">' + ''.join(f'<a href="{mini_url(k)}"><img src="/img/mini/{k}.jpg" alt="" width="480" height="480" loading="lazy"><b>{n}</b><span lang="ta">{t}</span><small>{d}</small></a>' for k, n, t, d in items) + '</div>'
 ALLM = [m for _, _, g in MINIS for m in g]
 
+DATE = '2026-12-27'
+def inline(t):
+    t = re.sub(r'\[([^\]]+)\]\(([^)]+)\)', r'<a href="\2">\1</a>', t)
+    return re.sub(r'(?<!\*)\*([^*]+)\*(?!\*)', r'<i>\1</i>', re.sub(r'\*\*(.+?)\*\*', r'<b>\1</b>', t))
+def prose(lines):
+    out, ul = [], False
+    for l in lines:
+        if l.startswith('- ') != ul: ul = not ul; out.append('<ul>' if ul else '</ul>')
+        if ul: out.append(f'<li>{inline(l[2:])}</li>')
+        elif l.startswith('## '): out.append(f'<h2>{inline(l[3:])}</h2>')
+        elif l.startswith('? '): out.append(f'<aside class="ask"><b>To talk about</b><p>{inline(l[2:])}</p></aside>')
+        elif l.startswith('= '): out.append(f'<p class="src"><b>Where to read more:</b> {inline(l[2:])}</p>')
+        else: out.append(f'<p>{inline(l)}</p>')
+    return ''.join(out)
+def story_cards(items, tag='h3'): return '<div class="lessons three">' + ''.join(f'<article><a href="/stories/{a[0]}/"><img src="/img/stories/{a[0]}.jpg" alt="" width="1280" height="720" loading="lazy"></a><{tag}><a href="/stories/{a[0]}/">{a[2]}</a></{tag}><p>{a[3]}</p></article>' for a in items) + '</div>'
+for i, (slug, group, title, desc, art, body) in enumerate(ARTICLES):
+    mins = max(3, round(len(' '.join(body).split()) / 200))
+    more = [a for a in ARTICLES if a[1] == group and a[0] != slug] + [a for a in ARTICLES[i + 1:] + ARTICLES[:i] if a[1] != group]
+    page(f'/stories/{slug}/', f'{title}: Inner Tamil Games', desc,
+     f'''<article class="wrap text read"><p class="crumb"><a href="/stories/">Stories</a> / {group}</p><h1>{title}</h1><p class="stand">{desc}</p><p class="meta">{mins} minute read</p><img src="/img/stories/{slug}.jpg" alt="" width="1280" height="720" fetchpriority="high">{prose(body)}</article>
+<section class="wrap"><h2>Read next</h2>{story_cards(more[:3])}</section>''', f'/img/stories/{slug}.jpg',
+     {'@context': 'https://schema.org', '@type': 'Article', 'headline': title, 'description': desc, 'image': f'{SITE}/img/stories/{slug}.jpg', 'datePublished': DATE, 'inLanguage': 'en', 'mainEntityOfPage': f'{SITE}/stories/{slug}/', 'publisher': {'@type': 'Organization', 'name': 'Inner Tamil Games', 'url': SITE + '/'}})
+
 page('/', 'Inner Tamil Games: free 3D games of Krishna, Rama and Parashurama',
  'Free 3D games of Krishna, Rama and Parashurama. Lift Govardhana hill, face Ravana, raise a coast from the sea. In English and Tamil, right in your browser.',
 f'''<section class="hero"><img src="/img/hero-parashurama.jpg" alt="" width="1600" height="900" fetchpriority="high"><div><h1>Parashurama: The Axe of Shiva</h1><p>Our newest game. Climb Kailasa, throw an axe that always comes back, face the king with a thousand arms and raise a coast from the sea.</p><p class="go"><a class="btn" href="{PARASHU}">Play Parashurama</a><a class="btn line" href="/parashurama/">How to play</a></p></div></section>
@@ -95,12 +120,14 @@ f'''<section class="hero"><img src="/img/hero-parashurama.jpg" alt="" width="160
 <section class="wrap"><h2>Four chapters from Krishna\u2019s life</h2>{lessons(KR4)}</section>
 <section class="hero"><img src="/img/hero-rama.jpg" alt="" width="1600" height="900" loading="lazy"><div><h2>Rama: Path of Dharma</h2><p>Guard the sacred fire, cross the forest and face ten-headed Ravana, bow in hand. Three chapters from the Ramayana.</p><p class="go"><a class="btn" href="{RAMA}">Play Rama</a><a class="btn line" href="/rama/">How to play</a></p></div></section>
 <section class="teal"><div class="wrap split"><h2>The stories behind the games</h2><div><p>The games follow stories that families in India have told for many centuries. You can read each one here in a few minutes.</p><p class="go"><a class="btn" href="/krishna-story/">Krishna</a><a class="btn" href="/ramayana/">The Ramayana</a><a class="btn" href="/parashurama-story/">Parashurama</a></p></div></div></section>
+<section class="wrap"><h2>New to read</h2>{story_cards([a for a in ARTICLES if a[0] in ("andal-tiruppavai", "yaksha-questions", "hanuman-leap")])}<p class="go" style="margin-top:28px"><a class="btn" href="/stories/">All stories</a></p></section>
 <section class="wrap split"><h2>Play with your family</h2><p>The games open in the browser on a phone, tablet or computer. There is nothing to install and no account to make. Tap the தமிழ் button on the first screen to play in Tamil.</p></section>''',
  '/img/hero-parashurama.jpg', {'@context': 'https://schema.org', '@type': 'WebSite', 'name': 'Inner Tamil Games', 'url': SITE + '/'})
 
-page('/stories/', 'Stories behind the games: Inner Tamil Games',
- 'Short, plain tellings of the lives of Krishna, Rama and Parashurama, the stories our games are made from.',
-f'''<section class="wrap first"><h1>Stories</h1><p style="margin:0 0 28px;max-width:44em">Each of our games comes from a story much older than any screen. Here they are in short, with notes on what was made up for play.</p><div class="lessons"><article><a href="/krishna-story/"><img src="/img/krishna-3.jpg" alt="Krishna holds up Govardhana hill" width="1280" height="720" loading="lazy"></a><h2><a href="/krishna-story/">Krishna</a></h2><p>From a prison in Mathura to the field of Kurukshetra.</p></article><article><a href="/ramayana/"><img src="/img/rama-3.jpg" alt="Rama faces Ravana" width="1280" height="720" loading="lazy"></a><h2><a href="/ramayana/">The Ramayana</a></h2><p>A prince who gave up a throne to keep his father\u2019s word.</p></article><article><a href="/parashurama-story/"><img src="/img/parashurama-3.jpg" alt="Parashurama looks over new land" width="1280" height="720" loading="lazy"></a><h2><a href="/parashurama-story/">Parashurama</a></h2><p>The sage with the axe, who won the earth and gave it away.</p></article></div></section>''', '/img/krishna-3.jpg')
+GAMESTORIES = [('/krishna-story/', 'krishna-3', 'Krishna', 'From a prison in Mathura to the field of Kurukshetra.'), ('/ramayana/', 'rama-3', 'The Ramayana', 'A prince who gave up a throne to keep his father\u2019s word.'), ('/parashurama-story/', 'parashurama-3', 'Parashurama', 'The sage with the axe, who won the earth and gave it away.')]
+page('/stories/', 'Stories from the epics and the Tamil country: Inner Tamil Games',
+ 'Fifteen short reads on the Ramayana, the Mahabharata, Krishna, Murugan, Andal and Kamban, each with a question to talk about at home.',
+ '<section class="wrap first"><h1>Stories</h1><p class="lead">Old stories in plain words, each a few minutes long. We say where a tale comes from, and where people tell it differently. Most end with a question to talk about at home.</p><h2 class="sub">Behind our games</h2><div class="lessons three" style="margin-top:20px">' + ''.join(f'<article><a href="{u}"><img src="/img/{i}.jpg" alt="" width="1280" height="720" loading="lazy"></a><h3><a href="{u}">{n}</a></h3><p>{d}</p></article>' for u, i, n, d in GAMESTORIES) + '</div>' + ''.join(f'<h2 class="sub" style="margin-bottom:20px">{g}</h2>{story_cards([a for a in ARTICLES if a[1] == g])}' for g in dict.fromkeys(a[1] for a in ARTICLES)) + '</section>', '/img/stories/hanuman-leap.jpg')
 
 page('/parashurama/', 'Parashurama: The Axe of Shiva, how to play',
  'Controls, chapter guide and tips for Parashurama: The Axe of Shiva, a free 3D side-view adventure in English and Tamil.',
@@ -177,23 +204,25 @@ f'''<section class="hero small"><img src="/img/rama-2.jpg" style="object-positio
 <p class="go"><a class="btn" href="{RAMA}">Play the story</a><a href="/rama/">How to play</a></p></article>
 <section class="wrap"><h2>Pictures from the game</h2>{CH3}</section>''', '/img/rama-2.jpg')
 
-page('/about/', 'About Inner Tamil Games', 'Inner Tamil Games turns the stories of the Indian epics into free games you can play in the browser.',
+page('/about/', 'About Inner Tamil Games', 'Inner Tamil Games turns the stories of the Indian epics into free games and short reads.',
 f'''<article class="wrap text first"><h1>About Inner Tamil Games</h1>
-<p>Inner Tamil shares spiritual stories. Here those stories become games, so that children and grown-ups can walk through an epic instead of only hearing about it.</p>
-<h2>What we care about</h2><ul><li><b>Respect for the story.</b> The games follow the old tellings, and we say so where something was made up for play.</li><li><b>Tamil and English.</b> The story games can all be played in both languages.</li><li><b>Open and play.</b> No download and no account.</li></ul>
-<h2>The games</h2><p><a href="/krishna/">Krishna: Gokula to Mathura</a> tells four chapters of Krishna\u2019s life. <a href="/rama/">Rama: Path of Dharma</a> tells three chapters of the Ramayana as a 3D archery adventure. <a href="/parashurama/">Parashurama: The Axe of Shiva</a> is a side-view journey in three chapters. For a short break there are also <a href="{MINI}">mini games</a> on their own address.</p>{'<h2>Say hello</h2><p>Found a problem or have an idea? <a href="/contact/">Write to us</a>.</p>' if EMAIL else ''}</article>''')
+<p>Inner Tamil is an Instagram page that shares spiritual stories. On this site those stories become games and short reads, so that children and grown-ups can walk through an epic as well as hear about it.</p>
+<h2>What you find here</h2><ul><li><b>Three story games.</b> <a href="/krishna/">Krishna: Gokula to Mathura</a> tells four chapters of Krishna\u2019s life. <a href="/rama/">Rama: Path of Dharma</a> is a 3D archery adventure in three chapters. <a href="/parashurama/">Parashurama: The Axe of Shiva</a> is a side-view journey in three chapters.</li><li><b>Stories to read.</b> The <a href="/stories/">stories</a> cover the Ramayana, the Mahabharata, the Puranas and the saints and poets of the Tamil country.</li><li><b>Mini games.</b> For a short break there are <a href="{MINI}">mini games</a> on their own address.</li></ul>
+<h2>How we treat the stories</h2><p>These stories are sacred to many people, and they have been told in many ways. We name the old book a tale comes from. Where a well known scene is a later addition or a folk tale, we say so. Where we invented something for a game, such as the enemies in a level, the game\u2019s own page says that too.</p><p>If you know a tale differently, you are probably right as well. Grandmothers and temple towns have their own versions.</p>
+<h2>What it costs</h2><p>Nothing. There is no download and no account. We hope to cover the costs with advertising, and the <a href="/privacy/">privacy page</a> explains how that works.</p>{'<h2>Say hello</h2><p>Found a mistake or have an idea? <a href="/contact/">Write to us</a>.</p>' if EMAIL else ''}</article>''')
 
 if EMAIL:
     page('/contact/', 'Contact Inner Tamil Games', 'How to reach Inner Tamil Games about a problem, an idea or business.',
-f'''<article class="wrap text first"><h1>Contact</h1><p>Write to <a href="mailto:{EMAIL}">{EMAIL}</a>.</p><h2>Reporting a problem</h2><p>Please tell us which game it is, what happened, and which phone or browser you use. A screenshot helps.</p></article>''')
+f'''<article class="wrap text first"><h1>Contact</h1><p>Write to <a href="mailto:{EMAIL}">{EMAIL}</a>.</p><h2>A problem in a game</h2><p>Please tell us which game it is, what happened, and which phone or browser you use. A screenshot helps.</p><h2>A mistake in a story</h2><p>Tell us which story, and where you read or heard it differently. We correct mistakes and are glad to learn of other versions.</p><h2>Advertising and business</h2><p>The same address works for this. Please say which site or game you are writing about.</p></article>''')
 
 page('/privacy/', 'Privacy: Inner Tamil Games', 'What theinnertamil.com and its games store and share.',
 f'''<article class="wrap text first"><h1>Privacy</h1><p>Last updated: 27 December 2026. This page covers theinnertamil.com and the games Krishna: Gokula to Mathura, Rama: Path of Dharma and Parashurama: The Axe of Shiva on game.theinnertamil.com.</p>
 <h2>What you give us</h2><p>Nothing. There are no accounts, and we do not ask for your name, email or phone number.</p>
 <h2>What stays on your device</h2><p>The games save finished chapters, levels, best scores, stars and language in your own browser. Clearing your browser data removes them.</p>
 <h2>Who receives technical data</h2><p>The site runs on Cloudflare, and its lettering comes from Google Fonts. Like any web host, they receive your IP address and browser type when a page loads.</p>
-<h2>Ads</h2><p>There are no ads on these pages or in the games named above at the moment. We also link to our mini games on play.theinnertamil.com. Those do show ads, and they have <a href="{MINI}privacy.html">their own privacy page</a>.</p>
-<h2>Changes</h2><p>If this changes, for example when ads are added, we will update this page first.</p></article>''')
+<h2>Ads and cookies</h2><p>There are no ads on theinnertamil.com or in the games named above today. We plan to show ads from Google on the pages of theinnertamil.com. When they appear, this is how they work:</p><ul><li>Third party vendors, including Google, use cookies to serve ads based on your earlier visits to this website or other websites.</li><li>Google\u2019s advertising cookies let Google and its partners serve ads to you based on your visits to this site and other sites on the internet.</li><li>These companies may place and read cookies on your browser, or use web beacons and IP addresses, to choose ads, count views and prevent fraud.</li></ul><p>You can turn off personalised ads in <a href="https://adssettings.google.com/">Google\u2019s Ads Settings</a>, and opt out of some other vendors at <a href="https://www.aboutads.info/choices/">aboutads.info</a>. Google explains <a href="https://policies.google.com/technologies/partner-sites">how it uses information from sites like this one</a>. Where the law asks for it, you will be asked for your consent first.</p><p>Our mini games on play.theinnertamil.com already show ads from another company, Playgama. They have <a href="{MINI}privacy.html">their own privacy page</a>.</p>
+<h2>Children</h2><p>The games and stories are meant for the whole family. We do not ask anyone for personal details, children included.</p>
+<h2>Changes</h2><p>If anything here changes, we will update this page and the date at the top.</p>{'<h2>Questions</h2><p>Write to <a href="mailto:' + EMAIL + '">' + EMAIL + '</a>.</p>' if EMAIL else ''}</article>''')
 
 page('/terms/', 'Terms of use: Inner Tamil Games', 'The terms for playing the games on theinnertamil.com.',
 '''<article class="wrap text first"><h1>Terms of use</h1><p>Last updated: 27 December 2026.</p>
@@ -209,7 +238,7 @@ page('/404.html', 'Page not found: Inner Tamil Games', 'This page does not exist
 (OUT / 'icon.svg').write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" rx="5" fill="#6d1230"/><path d="M7 5c7 1 11 6 11 14M7 5l11 14" fill="none" stroke="#ffc22e" stroke-width="2" stroke-linecap="round"/><path d="M5 18L16 9M16 9h-4M16 9v4" fill="none" stroke="#fff4de" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>')
 (OUT / 'style.css').write_text('''*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:20px}
 body{margin:0;background:#3a0a1b;color:#fff1da;font:400 18px/1.6 Mukta,"Noto Sans Tamil",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3,.btn,.logo,nav{font-family:"Baloo 2","Baloo Thambi 2",system-ui,sans-serif}h1,h2,h3{line-height:1.1;text-wrap:balance;margin:0}
+h1,h2,h3,.btn,.logo,nav{font-family:"Baloo 2","Baloo Thambi 2",system-ui,sans-serif}h1,h2,h3{overflow-wrap:anywhere;line-height:1.1;text-wrap:balance;margin:0}
 h1{font-size:clamp(36px,5.200vw,64px);font-weight:800}h2{font-size:clamp(28px,3.200vw,38px);font-weight:800;color:#ffd06a}h3{font-size:23px;font-weight:700}
 p{margin:0}a{color:#ffd06a;text-underline-offset:3px}a:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset:3px}img{display:block;max-width:100%;height:auto}
 .skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;z-index:9;background:#fff;color:#000;padding:10px}
@@ -224,7 +253,7 @@ nav{display:flex;flex-wrap:wrap;gap:0 24px}nav a{color:#fff1da;text-decoration:n
 .btn{display:inline-flex;align-items:center;min-height:52px;padding:4px 32px;border-radius:12px;background:#ffc22e;color:#3a0a1b;font-size:20px;font-weight:700;text-decoration:none}.btn:hover{background:#ffd76f}.btn.line{background:#3a0a1bb3;color:#fff1da;box-shadow:inset 0 0 0 2px #fff1da}.btn.line:hover{background:#3a0a1b}
 .wrap{max-width:1240px;margin:auto;padding:52px 20px}.wrap>h2{margin-bottom:22px}
 .teal{background:#0a5a69}.teal .btn{color:#3a0a1b}
-.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:20px}figure{margin:0}.shots img{width:100%;border-radius:12px}dl{margin:8px 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 22px}dt{font-weight:600;color:#ffd06a}dd{margin:0}.kanda{list-style:none;padding:0;margin:0}.kanda li{margin:0 0 18px}.kanda h3{margin:0}.lessons{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:28px}.lessons.two{grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr))}.lessons img{width:100%;border-radius:12px}.lessons h3{margin:14px 0 6px;font-size:26px}.lead{margin:0 0 24px;max-width:44em}.sub{margin:44px 0 4px}.sub+.lead{margin-bottom:18px}.minis{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,170px),1fr));gap:26px 18px}.minis a{display:flex;flex-direction:column;text-decoration:none;color:inherit}.minis img{width:100%;height:auto;aspect-ratio:1;border-radius:18px;transition:transform .18s}.minis a:hover img,.minis a:focus-visible img{transform:translateY(-4px)}.minis b{font:700 21px/1.2 "Baloo 2",system-ui,sans-serif;margin-top:10px;color:#ffe08f}.minis span{font-size:16px;line-height:1.4}.minis small{font-size:16px;line-height:1.35;color:#e9cfc0;margin-top:4px}.teal h2{color:#ffe08f}.teal .go{margin-top:20px}figcaption{padding-top:8px;font-weight:600}
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:20px}figure{margin:0}.shots img{width:100%;border-radius:12px}dl{margin:8px 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 22px}dt{font-weight:600;color:#ffd06a}dd{margin:0}.kanda{list-style:none;padding:0;margin:0}.kanda li{margin:0 0 18px}.kanda h3{margin:0}.lessons{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:28px}.lessons.two{grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr))}.lessons img{width:100%;border-radius:12px}.lessons h3{margin:14px 0 6px;font-size:26px}.lead{margin:0 0 24px;max-width:44em}.sub{margin:44px 0 4px}.sub+.lead{margin-bottom:18px}.minis{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,170px),1fr));gap:26px 18px}.minis a{display:flex;flex-direction:column;text-decoration:none;color:inherit}.minis img{width:100%;height:auto;aspect-ratio:1;border-radius:18px;transition:transform .18s}.minis a:hover img,.minis a:focus-visible img{transform:translateY(-4px)}.minis b{font:700 21px/1.2 "Baloo 2",system-ui,sans-serif;margin-top:10px;color:#ffe08f}.minis span{font-size:16px;line-height:1.4}.minis small{font-size:16px;line-height:1.35;color:#e9cfc0;margin-top:4px}.lessons.three{grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}.lessons h3 a{text-decoration:none}.lessons h3 a:hover{text-decoration:underline}.read{padding-top:32px;max-width:780px;font-size:19px;line-height:1.7}.read h1{font-size:clamp(34px,4.6vw,54px)}.read img{border-radius:16px;margin:22px 0 28px}.crumb{font-size:16px;margin-bottom:14px}.read .stand{font-size:21px;line-height:1.5;margin-top:12px}.read p+p{margin-top:16px}.read .meta{margin-top:8px;font-size:16px;color:#e9cfc0}.read ul{margin:14px 0 16px}.read h2{font-size:30px}.ask{background:#0a5a69;border-radius:16px;padding:18px 22px;margin:34px 0 22px}.ask b{color:#ffe08f}.src{font-size:17px;color:#e9cfc0}.teal h2{color:#ffe08f}.teal .go{margin-top:20px}figcaption{padding-top:8px;font-weight:600}
 .split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:12px 48px;align-items:start}.split p{font-size:20px}
 .text{max-width:860px}.text h2{margin:38px 0 10px}.text>h2:first-child{margin-top:0}.text p+p{margin-top:12px}.text h1+p{margin-top:14px;font-size:20px}.text ul{margin:8px 0;padding-left:22px}.text li{margin:5px 0}.text h3{margin-top:12px}.first{min-height:60svh}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:6px 40px}
