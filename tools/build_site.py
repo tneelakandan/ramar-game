@@ -5,7 +5,8 @@ SITE = 'https://theinnertamil.com'
 EMAIL = ''            # the contact page and its links appear once this is filled in
 RAMA = 'https://game.theinnertamil.com/rama/'
 KRISHNA = 'https://game.theinnertamil.com/krishna/'
-NAV = [('/', 'Home'), ('/krishna/', 'Krishna'), ('/rama/', 'Rama'), ('/krishna-story/', 'Krishna\u2019s story'), ('/ramayana/', 'The Ramayana'), ('/about/', 'About')] + ([('/contact/', 'Contact')] if EMAIL else [])
+PARASHU = 'https://game.theinnertamil.com/parashurama/'
+NAV = [('/', 'Home'), ('/krishna/', 'Krishna'), ('/rama/', 'Rama'), ('/parashurama/', 'Parashurama'), ('/stories/', 'Stories'), ('/about/', 'About')] + ([('/contact/', 'Contact')] if EMAIL else [])
 FOOT = [('/about/', 'About'), ('/privacy/', 'Privacy'), ('/terms/', 'Terms')] + ([('/contact/', 'Contact')] if EMAIL else [])
 pages = []
 
@@ -19,7 +20,7 @@ def page(path, title, desc, body, image='/img/hero-rama.jpg', ld=None, index=Tru
 <link rel="canonical" href="{SITE}{path}"><link rel="icon" href="/icon.svg">
 <meta property="og:site_name" content="Inner Tamil Games"><meta property="og:type" content="website"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{SITE}{path}"><meta property="og:image" content="{SITE}{image}"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Mukta:wght@400;600&display=swap">
-<link rel="stylesheet" href="/style.css?v=4">{f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>' if ld else ''}
+<link rel="stylesheet" href="/style.css?v=5">{f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>' if ld else ''}
 </head><body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><a class="logo" href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3c9 1 14 8 14 18M5 3l14 18" fill="none" stroke="#ffc22e" stroke-width="2.200" stroke-linecap="round"/><path d="M3 20L17 8M17 8h-5M17 8v5" fill="none" stroke="#fff4de" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg>Inner Tamil Games</a><nav aria-label="Main">{links}</nav></header>
@@ -56,16 +57,54 @@ KSTORY = [('A birth in prison', 'Kamsa, king of Mathura, heard a prophecy that t
  ('Govardhana', 'Krishna persuaded the village to honour the hill that fed its cattle, and Indra sent a flood of rain in anger. Krishna lifted the hill and held it over everyone for seven days, until Indra gave in.'),
  ('Kamsa', 'Kamsa invited the brothers to a wrestling match in Mathura, meaning to have them killed. They defeated the champions Chanura and Mushtika. Then Krishna killed Kamsa and set his parents free.'),
  ('The Gita', 'Many years later Krishna drove Arjuna\u2019s chariot at Kurukshetra. When Arjuna could not bring himself to fight, Krishna spoke the Bhagavad Gita to him: do your duty, and do not cling to its reward.')]
+PR3 = [('parashurama-1', 'Parashurama prays before a Shiva lingam in the snow as a shining axe comes down', 'The Gift of Shiva', 'Climb the snows of Kailasa and receive the axe. Strength comes after devotion.'),
+ ('parashurama-2', 'Parashurama leaps at Kartavirya, a king with many arms, in a fortress at night', 'The Stolen Cow', 'Cross the fortress by night and bring Kamadhenu home. A thousand arms cannot hold what was taken unjustly.'),
+ ('parashurama-3', 'Parashurama stands on a cape as palm trees rise where the sea was', 'Land from the Sea', 'Reach the last cape and throw the axe across the waves. He gave everything away, and the sea gave him a home.')]
+PSTORY = [('A sage\u2019s son', 'Rama was the youngest son of the sage Jamadagni and Renuka. He was born into a family of priests but had the heart of a warrior, and he is counted as the sixth avatar of Vishnu.'),
+ ('The axe', 'He went to the Himalaya and prayed to Shiva for years. Shiva taught him the use of weapons and gave him an axe, the parashu. From then on he was called Parashurama, Rama with the axe.'),
+ ('Kartavirya', 'Kartavirya Arjuna, king of Mahishmati, had a thousand arms by a boon. He was welcomed at Jamadagni\u2019s ashram, saw the wondrous cow that fed all the guests, and took her by force. Parashurama followed him, defeated him and brought the cow back.'),
+ ('War and giving', 'In revenge the king\u2019s sons killed Jamadagni. The old books say Parashurama then made war on the warrior kings twenty-one times over. When it ended he gave all the land he had won to the sage Kashyapa and kept nothing.'),
+ ('Land from the sea', 'In a legend loved on the western coast, he asked the sea for a place to live and threw his axe over the water. The waves drew back as far as it flew, and the coast of Kerala came up.'),
+ ('Teacher', 'In the Ramayana he meets the younger Rama, son of Dasharatha, and recognises who he is. In the Mahabharata he teaches Bhishma, Drona and Karna. He is one of the seven who never die, and is said to be praying on Mahendra hill.')]
 def lessons(items): return '<div class="lessons two">' + ''.join(f'<article><img src="/img/{f}.jpg" alt="{a}" width="1280" height="720" loading="lazy"><h3>{c}</h3><p>{d}</p></article>' for f, a, c, d in items) + '</div>'
 
-page('/', 'Inner Tamil Games: free 3D games of Krishna and Rama',
- 'Free 3D games from the lives of Krishna and Rama. Lift Govardhana hill, dance on Kaliya, face Ravana. In English and Tamil, right in your browser.',
-f'''<section class="hero"><img src="/img/hero-krishna.jpg" alt="" width="1600" height="900" fetchpriority="high"><div><h1>Krishna: Gokula to Mathura</h1><p>Share butter with your friends, dance on the serpent Kaliya, lift Govardhana hill and face Kamsa. A free 3D game in English and Tamil.</p><p class="go"><a class="btn" href="{KRISHNA}">Play Krishna</a><a class="btn line" href="/krishna/">How to play</a></p></div></section>
+page('/', 'Inner Tamil Games: free 3D games of Krishna, Rama and Parashurama',
+ 'Free 3D games of Krishna, Rama and Parashurama. Lift Govardhana hill, face Ravana, raise a coast from the sea. In English and Tamil, right in your browser.',
+f'''<section class="hero"><img src="/img/hero-parashurama.jpg" alt="" width="1600" height="900" fetchpriority="high"><div><h1>Parashurama: The Axe of Shiva</h1><p>Our newest game. Climb Kailasa, throw an axe that always comes back, face the king with a thousand arms and raise a coast from the sea.</p><p class="go"><a class="btn" href="{PARASHU}">Play Parashurama</a><a class="btn line" href="/parashurama/">How to play</a></p></div></section>
+<section class="hero"><img src="/img/hero-krishna.jpg" alt="" width="1600" height="900" loading="lazy"><div><h2>Krishna: Gokula to Mathura</h2><p>Share butter with your friends, dance on the serpent Kaliya, lift Govardhana hill and face Kamsa. A free 3D game in English and Tamil.</p><p class="go"><a class="btn" href="{KRISHNA}">Play Krishna</a><a class="btn line" href="/krishna/">How to play</a></p></div></section>
 <section class="wrap"><h2>Four chapters from Krishna\u2019s life</h2>{lessons(KR4)}</section>
 <section class="hero"><img src="/img/hero-rama.jpg" alt="" width="1600" height="900" loading="lazy"><div><h2>Rama: Path of Dharma</h2><p>Guard the sacred fire, cross the forest and face ten-headed Ravana, bow in hand. Three chapters from the Ramayana.</p><p class="go"><a class="btn" href="{RAMA}">Play Rama</a><a class="btn line" href="/rama/">How to play</a></p></div></section>
-<section class="teal"><div class="wrap split"><h2>The stories behind the games</h2><div><p>Both games follow stories that families in India have told for many centuries. You can read each one here in a few minutes.</p><p class="go"><a class="btn" href="/krishna-story/">Krishna\u2019s story</a><a class="btn" href="/ramayana/">The Ramayana</a></p></div></div></section>
+<section class="teal"><div class="wrap split"><h2>The stories behind the games</h2><div><p>The games follow stories that families in India have told for many centuries. You can read each one here in a few minutes.</p><p class="go"><a class="btn" href="/krishna-story/">Krishna</a><a class="btn" href="/ramayana/">The Ramayana</a><a class="btn" href="/parashurama-story/">Parashurama</a></p></div></div></section>
 <section class="wrap split"><h2>Play with your family</h2><p>The games open in the browser on a phone, tablet or computer. There is nothing to install and no account to make. Tap the தமிழ் button on the first screen to play in Tamil.</p></section>''',
- '/img/hero-krishna.jpg', {'@context': 'https://schema.org', '@type': 'WebSite', 'name': 'Inner Tamil Games', 'url': SITE + '/'})
+ '/img/hero-parashurama.jpg', {'@context': 'https://schema.org', '@type': 'WebSite', 'name': 'Inner Tamil Games', 'url': SITE + '/'})
+
+page('/stories/', 'Stories behind the games: Inner Tamil Games',
+ 'Short, plain tellings of the lives of Krishna, Rama and Parashurama, the stories our games are made from.',
+f'''<section class="wrap first"><h1>Stories</h1><p style="margin:0 0 28px;max-width:44em">Each of our games comes from a story much older than any screen. Here they are in short, with notes on what was made up for play.</p><div class="lessons"><article><a href="/krishna-story/"><img src="/img/krishna-3.jpg" alt="Krishna holds up Govardhana hill" width="1280" height="720" loading="lazy"></a><h2><a href="/krishna-story/">Krishna</a></h2><p>From a prison in Mathura to the field of Kurukshetra.</p></article><article><a href="/ramayana/"><img src="/img/rama-3.jpg" alt="Rama faces Ravana" width="1280" height="720" loading="lazy"></a><h2><a href="/ramayana/">The Ramayana</a></h2><p>A prince who gave up a throne to keep his father\u2019s word.</p></article><article><a href="/parashurama-story/"><img src="/img/parashurama-3.jpg" alt="Parashurama looks over new land" width="1280" height="720" loading="lazy"></a><h2><a href="/parashurama-story/">Parashurama</a></h2><p>The sage with the axe, who won the earth and gave it away.</p></article></div></section>''', '/img/krishna-3.jpg')
+
+page('/parashurama/', 'Parashurama: The Axe of Shiva, how to play',
+ 'Controls, chapter guide and tips for Parashurama: The Axe of Shiva, a free 3D side-view adventure in English and Tamil.',
+f'''<section class="hero small"><img src="/img/hero-parashurama.jpg" alt="" width="1600" height="900" fetchpriority="high"><div><h1>Parashurama: The Axe of Shiva</h1><p>A free 3D adventure in three chapters, seen from the side.</p><p class="go"><a class="btn" href="{PARASHU}">Play now</a></p></div></section>
+<article class="wrap text">
+<h2>Controls</h2><div class="cols"><div><h3>On a phone</h3><ul><li>Hold the left or right arrow to run.</li><li>Tap the double arrow to jump. Tap it again in the air for a second jump.</li><li>Tap the axe to throw it. It hits on the way out and on the way back.</li></ul><p>Hold the phone sideways for the widest view.</p></div>
+<div><h3>On a computer</h3><ul><li>A and D or the arrow keys to run.</li><li>Space to jump, twice for a double jump.</li><li>F or a click to throw the axe.</li><li>P to pause.</li></ul></div></div>
+<h2>Good to know</h2><ul><li>The axe finds the nearest target in front of you by itself. Close to an enemy it swings instead of flying.</li><li>Large temple lamps light up as you pass and give back some health. If you fall, you can continue from the last one.</li><li>Collect the small floating lamps. Eight out of ten or more earns three flames for the chapter.</li></ul>
+<h2>Chapter 1: The Gift of Shiva</h2><p>The first half is a climb without a weapon. A ring on the snow means an icicle is about to fall there. At the shrine Shiva gives the axe. Use it on the ice spirits, the rolling snowballs and the walls of ice. The lord of the ice strikes the ground, and the shock runs along the snow, so jump over it.</p>
+<h2>Chapter 2: The Stolen Cow</h2><p>Throw the axe at the glowing rope to drop the bridge. It also breaks gates and knocks arrows out of the air. Flames leap from the floor in a steady rhythm. Kartavirya blocks everything while his bar is grey. After each of his attacks it turns orange, and that is when to strike. He loses arms as he weakens.</p>
+<h2>Chapter 3: Land from the Sea</h2><p>Some stones fall soon after you land on them. White spray along the path warns of a wave. Sea serpents leap from the gaps, and you can hit them in the air. On the last cape, throw the axe when the marker is in the gold. Three good throws raise the coast.</p>
+<h2>Questions</h2>{faq([('Is the game free?', 'Yes. You can play all three chapters without paying.'), ('Can I play in Tamil?', 'Yes. Tap the தமிழ் button on the first screen and all the text changes to Tamil.'), ('Is it suitable for children?', 'There is fighting with an axe, but no blood. Defeated enemies fall and fade away.'), ('Is my progress saved?', 'Finished chapters and flames are saved in your browser. Clearing browser data removes them.')])}
+<p class="go"><a class="btn" href="{PARASHU}">Play Parashurama</a><a href="/parashurama-story/">Read the story</a></p></article>
+<section class="wrap"><h2>Pictures from the game</h2>{shots([k[:3] for k in PR3])}</section>''',
+ '/img/parashurama-1.jpg', game_ld('Parashurama: The Axe of Shiva', PARASHU, 'A 3D side-view adventure in three chapters from the legends of Parashurama.', '/img/parashurama-1.jpg', 'Action', ['en', 'ta']))
+
+page('/parashurama-story/', 'Parashurama\u2019s story in short: Inner Tamil Games',
+ 'The life of Parashurama told briefly: the axe of Shiva, the king with a thousand arms, and the legend of the coast that rose from the sea.',
+f'''<section class="hero small"><img src="/img/parashurama-3.jpg" alt="" width="1280" height="720" fetchpriority="high"><div><h1>Parashurama\u2019s story in short</h1><p>The sage with the axe, who won the earth and gave it away.</p></div></section>
+<article class="wrap text"><h2>Where it comes from</h2><p>Parashurama appears in the Mahabharata, the Ramayana and several Puranas. The story of the land raised from the sea belongs to the western coast. Kerala tells it in the Keralolpathi, and Konkan and coastal Karnataka have versions of their own.</p>
+<h2>The story</h2><ol class="kanda">{''.join(f'<li><h3>{n}</h3><p>{d}</p></li>' for n, d in PSTORY)}</ol>
+<h2>Who is who</h2><dl><dt>Parashurama</dt><dd>Sage and warrior, sixth avatar of Vishnu.</dd><dt>Jamadagni and Renuka</dt><dd>His father and mother.</dd><dt>Kamadhenu</dt><dd>The cow who grants every wish. In some tellings the king takes her calf.</dd><dt>Kartavirya Arjuna</dt><dd>King of Mahishmati, with a thousand arms. He is not the Arjuna of the Mahabharata.</dd><dt>Kashyapa</dt><dd>The sage who received the earth as a gift.</dd></dl>
+<h2>What was made up for the game</h2><p>The ice spirits of Kailasa, the sea serpents, the traps in the fortress and the three throws of the axe were invented for play. In the old tellings the cow is taken before Parashurama comes home, and he sets out alone.</p>
+<p class="go"><a class="btn" href="{PARASHU}">Play the story</a><a href="/parashurama/">How to play</a></p></article>''', '/img/parashurama-3.jpg')
 
 page('/krishna/', 'Krishna: Gokula to Mathura, how to play',
  'Controls, chapter guide and tips for Krishna: Gokula to Mathura, a free 3D game from the life of Krishna in English and Tamil.',
@@ -122,14 +161,14 @@ page('/about/', 'About Inner Tamil Games', 'Inner Tamil Games turns the stories 
 f'''<article class="wrap text first"><h1>About Inner Tamil Games</h1>
 <p>Inner Tamil shares spiritual stories. Here those stories become games, so that children and grown-ups can walk through an epic instead of only hearing about it.</p>
 <h2>What we care about</h2><ul><li><b>Respect for the story.</b> The games follow the old tellings, and we say so where something was made up for play.</li><li><b>Tamil and English.</b> Every game can be played in both languages.</li><li><b>Open and play.</b> No download and no account.</li></ul>
-<h2>The games</h2><p><a href="/krishna/">Krishna: Gokula to Mathura</a> tells four chapters of Krishna\u2019s life. <a href="/rama/">Rama: Path of Dharma</a> tells three chapters of the Ramayana as a 3D archery adventure.</p>{'<h2>Say hello</h2><p>Found a problem or have an idea? <a href="/contact/">Write to us</a>.</p>' if EMAIL else ''}</article>''')
+<h2>The games</h2><p><a href="/krishna/">Krishna: Gokula to Mathura</a> tells four chapters of Krishna\u2019s life. <a href="/rama/">Rama: Path of Dharma</a> tells three chapters of the Ramayana as a 3D archery adventure. <a href="/parashurama/">Parashurama: The Axe of Shiva</a> is a side-view journey in three chapters.</p>{'<h2>Say hello</h2><p>Found a problem or have an idea? <a href="/contact/">Write to us</a>.</p>' if EMAIL else ''}</article>''')
 
 if EMAIL:
     page('/contact/', 'Contact Inner Tamil Games', 'How to reach Inner Tamil Games about a problem, an idea or business.',
 f'''<article class="wrap text first"><h1>Contact</h1><p>Write to <a href="mailto:{EMAIL}">{EMAIL}</a>.</p><h2>Reporting a problem</h2><p>Please tell us which game it is, what happened, and which phone or browser you use. A screenshot helps.</p></article>''')
 
 page('/privacy/', 'Privacy: Inner Tamil Games', 'What theinnertamil.com and its games store and share.',
-f'''<article class="wrap text first"><h1>Privacy</h1><p>Last updated: 27 December 2026. This page covers theinnertamil.com and the games Krishna: Gokula to Mathura and Rama: Path of Dharma on game.theinnertamil.com.</p>
+f'''<article class="wrap text first"><h1>Privacy</h1><p>Last updated: 27 December 2026. This page covers theinnertamil.com and the games Krishna: Gokula to Mathura, Rama: Path of Dharma and Parashurama: The Axe of Shiva on game.theinnertamil.com.</p>
 <h2>What you give us</h2><p>Nothing. There are no accounts, and we do not ask for your name, email or phone number.</p>
 <h2>What stays on your device</h2><p>The games save finished chapters, stars and language in your own browser. Clearing your browser data removes them.</p>
 <h2>Who receives technical data</h2><p>The site runs on Cloudflare, and its lettering comes from Google Fonts. Like any web host, they receive your IP address and browser type when a page loads.</p>
